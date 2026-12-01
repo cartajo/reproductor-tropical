@@ -321,7 +321,7 @@ body.tf-player-revealed .cyber-player-container{animation:tfPlayerArrival 1.35s 
     <button class="action-btn whatsapp" id="request-button" type="button">💬 Pedir Canción</button>
   </div>
 </div>
-<audio id="core-audio" preload="none"></audio>
+<audio id="core-audio" preload="auto" playsinline webkit-playsinline x-webkit-airplay="allow"></audio>
 <script>
 function updateClock(){
   const now=new Date();
@@ -350,6 +350,8 @@ const qualityStatus=document.getElementById("quality-status");
 const waveEq=document.getElementById("player-eq");
 const statusMessage=document.getElementById("status-message");
 const historyList=document.getElementById("history-list");
+// --- FIX iPHONE: Detectar iOS ---
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let currentSongText=""; let historyItems=[];
 try{const s=JSON.parse(localStorage.getItem("tf_song_history")||"[]");historyItems=Array.isArray(s)?s:[];}catch(e){historyItems=[];}
 function renderHistory(){
@@ -402,10 +404,14 @@ const EQ_BANDS=[{id:"eq-60",valueId:"eq-value-60",frequency:60,type:"lowshelf"},
 const volumeSlider=document.getElementById("volume-slider"),volumeNumber=document.getElementById("volume-number");
 function updateMasterVolume(){
   const v=Math.max(0,Math.min(100,Number(volumeSlider?.value ?? 85)))/100;
-  if(masterGain&&audioContext){masterGain.gain.setTargetAtTime(v,audioContext.currentTime,.025);}else{try{audioPlayer.volume=v;}catch(e){}}
+  // En iPhone SIEMPRE volumen directo, sin Web Audio
+  try{audioPlayer.volume=v;}catch(e){}
+  if(masterGain&&audioContext&&!IS_IOS){masterGain.gain.setTargetAtTime(v,audioContext.currentTime,.025);}
   if(volumeNumber)volumeNumber.textContent=Math.round(v*100)+"%";
 }
 function createAudioGraph(){
+  // FIX iPHONE: NO crear Web Audio en iOS, eso es lo que hace que brinque
+  if(IS_IOS){ document.getElementById("eq-status-badge").textContent="MODO iPHONE · DIRECTO"; return false; }
   if(audioGraphReady) return true; if(graphFailed) return false;
   try{
     const AudioCtx=window.AudioContext||window.webkitAudioContext; if(!AudioCtx) throw new Error("No Web Audio");
@@ -422,22 +428,29 @@ function createAudioGraph(){
 function updateEQBand(i){
   const band=EQ_BANDS[i],slider=document.getElementById(band.id),display=document.getElementById(band.valueId);
   if(!slider) return; const val=Number(slider.value);
-  if(filters[i]&&audioContext) filters[i].gain.setTargetAtTime(val,audioContext.currentTime,.015);
+  // En iPhone solo cambia el numerito, no toca el audio para que no brinque
+  if(filters[i]&&audioContext&&!IS_IOS) filters[i].gain.setTargetAtTime(val,audioContext.currentTime,.015);
   if(display) display.textContent=(val>0?"+":"")+val+" dB";
 }
 function updateAllEQDisplays(){EQ_BANDS.forEach((b,i)=>{const s=document.getElementById(b.id);if(s){updateEQBand(i);if(!s.dataset.bound){s.addEventListener("input",()=>updateEQBand(i));s.dataset.bound="1";}}});}
 function resetEQ(){EQ_BANDS.forEach((b,i)=>{const s=document.getElementById(b.id);if(s)s.value=0;updateEQBand(i);});}
 updateAllEQDisplays(); document.getElementById("eq-reset").addEventListener("click",resetEQ);
+if(IS_IOS){ const badge=document.getElementById("eq-status-badge"); if(badge) badge.textContent="MODO iPHONE · DIRECTO"; }
 async function startStream(){
   if(!audioPlayer.paused){keepStreamPlaying=true;userPausedStream=false;return;}
   keepStreamPlaying=true;userPausedStream=false;resumeAttempts=0;
   statusMessage.textContent="Conectando con Tropical Flow Radio TV…"; setSignal("connecting","CONECTANDO");
   try{
-    const graphOK=createAudioGraph(); if(graphOK&&audioContext.state==="suspended") await audioContext.resume();
+    if(!IS_IOS){
+      const graphOK=createAudioGraph(); if(graphOK&&audioContext.state==="suspended") await audioContext.resume();
+    } else {
+      // iPhone: quitar crossOrigin, audio directo sin filtros
+      audioPlayer.removeAttribute("crossorigin");
+    }
     if(!audioPlayer.src||audioPlayer.src!==STREAM_URL){audioPlayer.src=STREAM_URL;audioPlayer.load();}
     await audioPlayer.play(); statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!"; setSignal("active","EN VIVO"); setPlayingUI(true); updateStationInfo();
   }catch(err){
-    if(audioPlayer.crossOrigin){audioPlayer.removeAttribute("crossorigin");audioPlayer.src=STREAM_URL;audioPlayer.load();
+    if(!IS_IOS && audioPlayer.crossOrigin){audioPlayer.removeAttribute("crossorigin");audioPlayer.src=STREAM_URL;audioPlayer.load();
       try{await audioPlayer.play();document.getElementById("eq-status-badge").textContent="AUDIO DIRECTO";statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!";setSignal("active","EN VIVO");setPlayingUI(true);return;}catch(e2){}
     }
     keepStreamPlaying=false; statusMessage.textContent="No se pudo conectar. Verifica que la radio esté transmitiendo."; setSignal("error","DESCONECTADO"); setPlayingUI(false);
@@ -449,7 +462,7 @@ audioPlayer.addEventListener("playing",()=>{keepStreamPlaying=true;userPausedStr
 async function tryResumeAfterInterruption(){
   if(!keepStreamPlaying||userPausedStream||!audioPlayer.paused||!audioPlayer.src||audioPlayer.ended) return;
   if(resumeAttempts>=2) return; resumeAttempts++;
-  try{if(audioContext&&audioContext.state==="suspended") await audioContext.resume(); await audioPlayer.play();}
+  try{if(audioContext&&audioContext.state==="suspended"&&!IS_IOS) await audioContext.resume(); await audioPlayer.play();}
   catch(e){setSignal("connecting","TOCA ▶ PARA REANUDAR");statusMessage.textContent="El dispositivo interrumpió el audio. Pulsa ▶ para continuar.";}
 }
 audioPlayer.addEventListener("pause",()=>{if(!audioPlayer.ended)setPlayingUI(false);if(keepStreamPlaying&&!userPausedStream){if(resumeTimer)clearTimeout(resumeTimer);resumeTimer=setTimeout(tryResumeAfterInterruption,900);}});
