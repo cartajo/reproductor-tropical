@@ -1,0 +1,23 @@
+{
+  "name": "Tropical Flow Radio TV",
+  "short_name": "Tropical Flow",
+  "description": "Tropical Flow Radio TV - El Pino Villalba PR",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ff2d92",
+  "theme_color": "#ff2d92",
+  "icons": [
+    {
+      "src": "tropical-flow.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "tropical-flow.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
