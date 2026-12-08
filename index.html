@@ -369,12 +369,39 @@ function setSignal(state,label){signalDot.classList.remove("active","connecting"
 function setPlayingUI(playing){icon.textContent=playing?"Ⅱ":"▶";waveEq.classList.toggle("playing",playing);trackName.classList.toggle("playing",playing);}
 function extractCasterSource(raw){ return null; }
 async function fetchStatsWithFallback(){
+  const urls=[
+    "https://radiostreaming.pro:8388/status-json.xsl",
+    "https://radiostreaming.pro:8388/stats?sid=1&json=1"
+  ];
+  for(const url of urls){
+    try{
+      const res=await fetch(url,{cache:"no-store"});
+      if(!res.ok) continue;
+      const j=await res.json();
+      // Icecast
+      if(j.icestats && j.icestats.source){
+        let src = Array.isArray(j.icestats.source) ? j.icestats.source[0] : j.icestats.source;
+        return { listeners: src.listeners, title: src.title, bitrate: src.bitrate };
+      }
+      // Shoutcast
+      if(j.currentlisteners !== undefined) return { listeners: j.currentlisteners, title: j.songtitle, bitrate: j.bitrate };
+    }catch(e){}
+  }
   return null;
 }
 function firstValidNumber(...v){for(const x of v){if(x!==undefined&&x!==null&&x!==""&&Number.isFinite(Number(x)))return Number(x);}return null;}
 async function updateStationInfo(){
   const source=await fetchStatsWithFallback();
   if(!source){if(!currentSongText)trackName.textContent="Tropical Flow Radio TV - En Vivo";listenerCount.textContent="En línea";return;}
+  if(source.title && source.title !== currentSongText){
+    if(currentSongText) addToHistory(currentSongText);
+    currentSongText=source.title; trackName.textContent=source.title;
+  }
+  if(source.listeners !== undefined && source.listeners !== null){
+    listenerCount.textContent = source.listeners + " oyentes";
+  }
+  if(source.bitrate) qualityStatus.textContent = source.bitrate + " kbps";
+}
   const meta=source.metadata||{};
   const newTitle=(source["display-title"]||source.display_title||meta.song||meta.title||source.title||source.server_name||"Tropical Flow Radio TV").trim();
   if(newTitle){if(currentSongText&&currentSongText!==newTitle)addToHistory(currentSongText);currentSongText=newTitle;trackName.textContent=newTitle;}
