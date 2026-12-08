@@ -269,22 +269,60 @@ function addToHistory(t){if(!t||t==="Tropical Flow Radio TV"||historyItems[0]===
 function setSignal(state,label){signalDot.classList.remove("active","connecting","error");if(state)signalDot.classList.add(state);signalText.textContent=label;}
 function setPlayingUI(playing){icon.textContent=playing?"Ⅱ":"▶";waveEq.classList.toggle("playing",playing);trackName.classList.toggle("playing",playing);}
 // --- AUDIENCIA SONICPANEL - VERSION SEGURA ---
-async function fetchStatsWithFallback(){
-  const urls=["https://radiostreaming.pro:8388/status-json.xsl","https://radiostreaming.pro:8388/stats?sid=1&json=1"];
-  for(const url of urls){
-    try{
-      const res=await fetch(url,{cache:"no-store"});
-      if(!res.ok) continue;
-      const j=await res.json();
-      if(j.icestats && j.icestats.source){
-        let src = Array.isArray(j.icestats.source) ? j.icestats.source[0] : j.icestats.source;
-        return { listeners: src.listeners, title: src.title, bitrate: src.bitrate };
+// --- AUDIENCIA SONICPANEL (SHOUTCAST V2) CON RESCATE CORS ---
+async function fetchStatsWithFallback() {
+  const targetUrl = "https://radiostreaming.pro:8388/stats?sid=1&json=1";
+  const endpoints = [
+    targetUrl,
+    "https://allorigins.win" + encodeURIComponent(targetUrl),
+    "https://corsproxy.io?" + encodeURIComponent(targetUrl)
+  ];
+
+  for (const url of endpoints) {
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) continue;
+      const j = await res.json();
+
+      // Formato exacto de tu servidor SonicPanel / SHOUTcast v2
+      if (j && j.currentlisteners !== undefined) {
+        return {
+          listeners: j.currentlisteners,
+          title: j.songtitle,
+          bitrate: j.bitrate
+        };
       }
-      if(j.currentlisteners !== undefined) return { listeners: j.currentlisteners, title: j.songtitle, bitrate: j.bitrate };
-    }catch(e){}
+    } catch (e) {
+      // Si falla por CORS en el directo, pasa automáticamente al proxy
+    }
   }
   return null;
 }
+
+async function updateStationInfo() {
+  const source = await fetchStatsWithFallback();
+  if (!source) {
+    if (!currentSongText) trackName.textContent = "Tropical Flow Radio TV - En Vivo";
+    listenerCount.textContent = "En línea";
+    return;
+  }
+
+  if (source.title && source.title !== currentSongText) {
+    if (currentSongText) addToHistory(currentSongText);
+    currentSongText = source.title;
+    trackName.textContent = source.title;
+  }
+
+  if (source.listeners !== undefined && source.listeners !== null) {
+    const num = Number(source.listeners);
+    listenerCount.textContent = num === 1 ? "1 oyente" : num + " oyentes";
+  }
+
+  if (source.bitrate) {
+    qualityStatus.textContent = source.bitrate + " kbps";
+  }
+}
+
 async function updateStationInfo(){
   const source=await fetchStatsWithFallback();
   if(!source){if(!currentSongText)trackName.textContent="Tropical Flow Radio TV - En Vivo";listenerCount.textContent="En línea";return;}
