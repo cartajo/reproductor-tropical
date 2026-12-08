@@ -301,6 +301,7 @@ const SONIC_HOST="radiostreaming.pro";
 const SONIC_PORT="8388";
 const STREAM_URL=`https://${SONIC_HOST}:${SONIC_PORT}/stream`;
 const STATS_JSON_URL=`https://${SONIC_HOST}/cp/get_info.php?p=${SONIC_PORT}`;
+const ICECAST_STATUS_URL=`https://${SONIC_HOST}:${SONIC_PORT}/status-json.xsl`;
 const SHOUTCAST_STATS_URL=`https://${SONIC_HOST}:${SONIC_PORT}/stats?sid=1&json=1`;
 
 const audioPlayer=document.getElementById("core-audio");
@@ -320,7 +321,7 @@ let currentSongText="";
 const songHistory=[];
 
 function addToHistory(song){
-  if(!song||song==="Tropical Flow Radio TV - En Vivo") return;
+  if(!song||song==="Tropical Flow Radio TV - En Vivo"||song==="Tropical Flow Radio TV") return;
   if(songHistory[0]===song) return;
   songHistory.unshift(song);
   if(songHistory.length>5) songHistory.pop();
@@ -344,20 +345,65 @@ function firstValidNumber(...v){
   return null;
 }
 
+function parseIcecastData(data){
+  if(!data) return null;
+  if(data.contents){
+    try{ data = JSON.parse(data.contents); }catch(e){ return null; }
+  }
+  let src = data?.icestats?.source;
+  if(Array.isArray(src)) src = src.find(s=>s && (s.title || s.listeners!==undefined)) || src[0];
+  if(!src) return null;
+  const title = (src.title || src.server_name || "").trim();
+  // Si Icecast no tiene titulo real, no lo tomamos como valido para no pisar AutoDJ
+  if(!title || title==="Tropical Flow Radio TV" || title==="Tropical Flow Radio TV - En Vivo" || title.toLowerCase()==="unknown") {
+    // Aun asi devolvemos listeners si existen
+    if(src.listeners!==undefined) return { title:"", listeners: src.listeners, bitrate: src.bitrate, live:true, onlyListeners:true };
+    return null;
+  }
+  return { title: title, listeners: src.listeners, bitrate: src.bitrate, live:true };
+}
+
 async function fetchSonicStats(){
+  // 1) ICECAST PRIMERO - es el que manda cuando estas EN VIVO con Mixxx
+  const icecastUrls=[
+    ICECAST_STATUS_URL,
+    "https://api.allorigins.win/raw?url="+encodeURIComponent(ICECAST_STATUS_URL),
+    "https://api.allorigins.win/get?url="+encodeURIComponent(ICECAST_STATUS_URL)
+  ];
+  for(const url of icecastUrls){
+    try{
+      const res=await fetch(url,{cache:"no-store"});
+      if(!res.ok) continue;
+      const data=await res.json();
+      const parsed=parseIcecastData(data);
+      if(parsed) return parsed;
+    }catch(e){}
+  }
+  // 2) SONICPANEL / AUTODJ - cuando NO estas en vivo
   const endpoints=[
     STATS_JSON_URL+"&t="+Date.now(),
-    "https://allorigins.win"+encodeURIComponent(STATS_JSON_URL+"&t="+Date.now()),
-    "https://allorigins.win"+encodeURIComponent(SHOUTCAST_STATS_URL+"&t="+Date.now())
+    "https://api.allorigins.win/raw?url="+encodeURIComponent(STATS_JSON_URL+"&t="+Date.now()),
+    "https://api.allorigins.win/get?url="+encodeURIComponent(STATS_JSON_URL+"&t="+Date.now())
   ];
   for(const url of endpoints){
     try{
       const res=await fetch(url,{cache:"no-store"});
       if(!res.ok) continue;
-      const data=await res.json();
+      let data=await res.json();
+      if(data && data.contents){ try{ data=JSON.parse(data.contents); }catch(e){ continue; } }
       if(data&&(data.title!==undefined||data.songtitle!==undefined||data.listeners!==undefined||data.currentlisteners!==undefined)) return data;
     }catch(e){}
   }
+  // 3) SHOUTCAST stats fallback
+  try{
+    const res=await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(SHOUTCAST_STATS_URL+"&t="+Date.now()),{cache:"no-store"});
+    if(res.ok){
+      const d=await res.json();
+      if(d && (d.servertitle || d.songtitle || d.currentlisteners!==undefined)){
+        return { title: d.songtitle || d.servertitle, listeners: d.currentlisteners, bitrate: d.bitrate };
+      }
+    }
+  }catch(e){}
   return null;
 }
 
@@ -368,19 +414,22 @@ async function updateStationInfo(){
     listenerCount.textContent="En línea";
     return;
   }
-  const newTitle=(stats.title||stats.songtitle||stats.servertitle||"Tropical Flow Radio TV").trim();
-  if(newTitle){
-    if(currentSongText&&currentSongText!==newTitle) addToHistory(currentSongText);
+  // Si Icecast solo trajo listeners (titulo vacio), no pisamos el titulo actual
+  const newTitle=(stats.title||stats.songtitle||stats.servertitle||"").trim();
+  if(newTitle && newTitle!=="Tropical Flow Radio TV" && newTitle!=="Tropical Flow Radio TV - En Vivo"){
+    if(currentSongText && currentSongText!==newTitle) addToHistory(currentSongText);
     currentSongText=newTitle;
     trackName.textContent=newTitle;
+  } else if(!currentSongText && !stats.onlyListeners){
+    trackName.textContent="Tropical Flow Radio TV - En Vivo";
   }
   const listeners=firstValidNumber(stats.listeners,stats.currentlisteners,stats.ulistener);
-  listenerCount.textContent=listeners!==null?`${listeners} oyentes`:"En línea";
+  listenerCount.textContent=listeners!==null?`${listeners} oyente${listeners===1?"":"s"}`:"En línea";
   if(stats.bitrate) qualityStatus.textContent=`${stats.bitrate} Kbps`;
 }
 
 updateStationInfo();
-let metadataTimer=setInterval(updateStationInfo,12000);
+let metadataTimer=setInterval(updateStationInfo,8000);
 let audioContext=null,sourceNode=null,filters=[],masterGain=null,audioGraphReady=false,graphFailed=false;
 let keepStreamPlaying=false,userPausedStream=false,resumeTimer=null,resumeAttempts=0;
 const EQ_BANDS=[
@@ -466,12 +515,13 @@ const REQUEST_WHATSAPP_NUMBER="19393142657";
 async function shareRadio(){
   const shareUrl=window.location.href; const shareText="🌴🎧 Escucha Tropical Flow Radio TV — Música y señal digital desde Puerto Rico 🇵🇷";
   if(navigator.share){try{await navigator.share({title:"Tropical Flow Radio TV",text:shareText,url:shareUrl});return;}catch(e){}}
-  const whatsappUrl=`https://wa.me{REQUEST_WHATSAPP_NUMBER}?text=${encodeURIComponent(shareText+"\n"+shareUrl)}`; window.open(whatsappUrl,"_blank");
+  const whatsappUrl=`https://wa.me/${REQUEST_WHATSAPP_NUMBER}?text=${encodeURIComponent(shareText+"\n"+shareUrl)}`; window.open(whatsappUrl,"_blank");
 }
 function requestSong(){
   const shareUrl=window.location.href;
-  const message="🎤 Hola Tropical Flow Radio TV 🌴📻\n\nQuiero solicitar una canción.\n\nCanción: __________________\nArtista: __________________\n\n🌴 Tropical Flow Radio TV 🇵🇷\n"+shareUrl;
-  const whatsappUrl=`https://wa.me{REQUEST_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`; window.open(whatsappUrl,"_blank");
+  const songNow = currentSongText ? `\n\n🎵 Sonando ahora: ${currentSongText}` : "";
+  const message=`🎤 Hola Tropical Flow Radio TV 🌴📻\n\nQuiero solicitar una canción.${songNow}\n\nCanción: __________________\nArtista: __________________\n\n🌴 Tropical Flow Radio TV 🇵🇷\n${shareUrl}`;
+  const whatsappUrl=`https://wa.me/${REQUEST_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`; window.open(whatsappUrl,"_blank");
 }
 document.getElementById("share-button").addEventListener("click",shareRadio);
 document.getElementById("request-button").addEventListener("click",requestSong);
