@@ -268,81 +268,23 @@ renderHistory();
 function addToHistory(t){if(!t||t==="Tropical Flow Radio TV"||historyItems[0]===t) return;historyItems.unshift(t);historyItems=historyItems.slice(0,5);try{localStorage.setItem("tf_song_history",JSON.stringify(historyItems));}catch(e){}renderHistory();}
 function setSignal(state,label){signalDot.classList.remove("active","connecting","error");if(state)signalDot.classList.add(state);signalText.textContent=label;}
 function setPlayingUI(playing){icon.textContent=playing?"Ⅱ":"▶";waveEq.classList.toggle("playing",playing);trackName.classList.toggle("playing",playing);}
-// --- AUDIENCIA SONICPANEL (SHOUTCAST V2 VIA JSONP) ---
-function fetchStatsWithFallback() {
-  return new Promise((resolve) => {
-    const callbackName = "sc_stats_" + Date.now();
-    const script = document.createElement("script");
-    let finished = false;
-
-    const cleanup = () => {
-      if (script.parentNode) script.parentNode.removeChild(script);
-      delete window[callbackName];
-    };
-
-    const timeout = setTimeout(() => {
-      if (!finished) {
-        finished = true;
-        cleanup();
-        resolve(null);
+// --- AUDIENCIA SONICPANEL - VERSION SEGURA ---
+async function fetchStatsWithFallback(){
+  const urls=["https://radiostreaming.pro:8388/status-json.xsl","https://radiostreaming.pro:8388/stats?sid=1&json=1"];
+  for(const url of urls){
+    try{
+      const res=await fetch(url,{cache:"no-store"});
+      if(!res.ok) continue;
+      const j=await res.json();
+      if(j.icestats && j.icestats.source){
+        let src = Array.isArray(j.icestats.source) ? j.icestats.source[0] : j.icestats.source;
+        return { listeners: src.listeners, title: src.title, bitrate: src.bitrate };
       }
-    }, 5000);
-
-    window[callbackName] = function (j) {
-      if (!finished) {
-        finished = true;
-        clearTimeout(timeout);
-        cleanup();
-        if (j && j.currentlisteners !== undefined) {
-          resolve({
-            listeners: j.currentlisteners,
-            title: j.songtitle,
-            bitrate: j.bitrate
-          });
-        } else {
-          resolve(null);
-        }
-      }
-    };
-
-    script.src = "https://radiostreaming.pro" + callbackName + "&_=" + Date.now();
-    script.onerror = () => {
-      if (!finished) {
-        finished = true;
-        clearTimeout(timeout);
-        cleanup();
-        resolve(null);
-      }
-    };
-
-    document.body.appendChild(script);
-  });
+      if(j.currentlisteners !== undefined) return { listeners: j.currentlisteners, title: j.songtitle, bitrate: j.bitrate };
+    }catch(e){}
+  }
+  return null;
 }
-
-async function updateStationInfo() {
-  const source = await fetchStatsWithFallback();
-  if (!source) {
-    if (!currentSongText) trackName.textContent = "Tropical Flow Radio TV - En Vivo";
-    listenerCount.textContent = "En línea";
-    return;
-  }
-
-  if (source.title && source.title !== currentSongText) {
-    if (currentSongText) addToHistory(currentSongText);
-    currentSongText = source.title;
-    trackName.textContent = source.title;
-  }
-
-  if (source.listeners !== undefined && source.listeners !== null) {
-    const num = Number(source.listeners);
-    listenerCount.textContent = num === 1 ? "1 oyente" : num + " oyentes";
-  }
-
-  if (source.bitrate) {
-    qualityStatus.textContent = source.bitrate + " kbps";
-  }
-}
-
 async function updateStationInfo(){
   const source=await fetchStatsWithFallback();
   if(!source){if(!currentSongText)trackName.textContent="Tropical Flow Radio TV - En Vivo";listenerCount.textContent="En línea";return;}
