@@ -11,16 +11,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;min-height:100%;width:100%;overflow-x:hidden}
-body{
-  background:#05020d;
-  min-height:100vh;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  padding:12px;
-  font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
-  color:#fff;
-}
+body{background:#05020d;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:12px;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:#fff}
 .cinema-intro-overlay{position:fixed;inset:0;z-index:9999;background:#04010a;display:flex;justify-content:center;align-items:center;overflow:hidden;user-select:none}
 .curtain-panel{position:absolute;top:0;bottom:0;width:51%;z-index:2;background:repeating-linear-gradient(90deg,#1a0312 0px,#4a0728 18px,#240417 36px,#5c0a33 54px,#14020d 72px);box-shadow:inset 0 0 90px rgba(0,0,0,.92);transition:transform 1.8s cubic-bezier(.77,0,.175,1)}
 .curtain-left{left:0;border-right:3px solid #d4af37;box-shadow:10px 0 40px rgba(0,0,0,.95),inset 0 0 80px rgba(0,0,0,.9)}
@@ -214,7 +205,6 @@ body.tf-player-revealed .cyber-player-container{animation:tfPlayerArrival 1.35s 
   </div>
   <button type="button" class="skip-cinema-btn" id="skip-cinema-btn">SALTAR INTRO ⏭</button>
 </div>
-
 <div class="tf-tunnel-overlay" id="tf-tunnel-overlay" aria-hidden="true">
   <div class="tf-tunnel">
     <div class="tf-ring"></div><div class="tf-ring"></div><div class="tf-ring"></div><div class="tf-ring"></div>
@@ -222,114 +212,35 @@ body.tf-player-revealed .cyber-player-container{animation:tfPlayerArrival 1.35s 
   </div>
   <div class="tf-portal"></div>
 </div>
-
 <div class="space-universe" aria-hidden="true">
   <div class="space-stars-layer"></div>
   <div class="space-stars-big"></div>
   <div class="nebula-glow nebula-left"></div>
   <div class="nebula-glow nebula-right"></div>
-  <div class="ufo-craft ufo-1">
-    <svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><ellipse cx="110" cy="40" rx="46" ry="24" fill="#38bdf8" opacity=".85"/><ellipse cx="110" cy="54" rx="95" ry="20" fill="#475569" stroke="#38bdf8" stroke-width="2"/><circle cx="42" cy="54" r="4" fill="#fff"/><circle cx="74" cy="59" r="4.5" fill="#38bdf8"/><circle cx="110" cy="61" r="5" fill="#fff"/><circle cx="146" cy="59" r="4.5" fill="#38bdf8"/><circle cx="178" cy="54" r="4" fill="#fff"/></svg>
-  </div>
-  <div class="ufo-craft ufo-2">
-    <svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><ellipse cx="110" cy="40" rx="46" ry="24" fill="#ec4899" opacity=".85"/><ellipse cx="110" cy="54" rx="95" ry="20" fill="#3b0764" stroke="#ec4899" stroke-width="2"/><circle cx="42" cy="54" r="4" fill="#fff"/><circle cx="74" cy="59" r="4.5" fill="#f472b6"/><circle cx="110" cy="61" r="5" fill="#fff"/><circle cx="146" cy="59" r="4.5" fill="#f472b6"/><circle cx="178" cy="54" r="4" fill="#fff"/></svg>
-  </div>
-  <div class="ufo-craft ufo-3">
-    <svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><ellipse cx="110" cy="40" rx="46" ry="24" fill="#a855f7" opacity=".75"/><ellipse cx="110" cy="54" rx="95" ry="20" fill="#1e1b4b" stroke="#c084fc" stroke-width="2"/><circle cx="45" cy="54" r="4" fill="#38bdf8"/><circle cx="88" cy="59" r="4.5" fill="#fff"/><circle cx="132" cy="59" r="4.5" fill="#fff"/><circle cx="175" cy="54" r="4" fill="#38bdf8"/></svg>
-  </div>
-  <div class="tf-satellite">
-    <svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
-      <rect x="5" y="45" width="55" height="30" fill="#1e3a8a" stroke="#38bdf8" stroke-width="2"/>
-      <rect x="160" y="45" width="55" height="30" fill="#1e3a8a" stroke="#38bdf8" stroke-width="2"/>
-      <rect x="70" y="30" width="80" height="60" rx="10" fill="#e2e8f0" stroke="#fff" stroke-width="2"/>
-      <rect x="80" y="38" width="60" height="30" rx="2" fill="white"/>
-      <rect x="80" y="38" width="60" height="6" fill="#ef3340"/>
-      <rect x="80" y="50" width="60" height="6" fill="#ef3340"/>
-      <rect x="80" y="62" width="60" height="6" fill="#ef3340"/>
-      <polygon points="80,38 105,53 80,68" fill="#0050a4"/>
-      <polygon points="88,53 90.5,49 94.5,49 91.5,46.5 92.5,42.5 88,45 83.5,42.5 84.5,46.5 81.5,49 85.5,49" fill="white"/>
-      <line x1="110" y1="30" x2="110" y2="12" stroke="#fff" stroke-width="2"/>
-      <circle cx="110" cy="10" r="5" fill="#f59e0b"/>
-    </svg>
-    <div class="tf-sat-label">🛰️ TROPICAL FLOW • SATELITE PR 🇵🇷</div>
-  </div>
-  <div class="tf-nasa">
-    <svg viewBox="0 0 260 110" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="130" cy="55" rx="115" ry="18" fill="#e2e8f0" stroke="#fff" stroke-width="2"/>
-      <polygon points="20,55 45,35 45,75" fill="#ef4444"/>
-      <polygon points="240,55 215,35 215,75" fill="#1e3a8a"/>
-      <ellipse cx="130" cy="42" rx="40" ry="16" fill="#38bdf8" stroke="white" stroke-width="1.5" opacity=".9"/>
-      <rect x="95" y="62" width="70" height="12" rx="6" fill="#0f172a"/>
-      <circle cx="105" cy="68" r="3" fill="#f59e0b"/><circle cx="130" cy="68" r="3" fill="#10b981"/><circle cx="155" cy="68" r="3" fill="#ec4899"/>
-      <text x="130" y="92" text-anchor="middle" font-size="10" font-weight="900" fill="white" font-family="Arial">NASA • USA</text>
-    </svg>
-    <div class="tf-nasa-name">🚀 TROPICAL FLOW RADIO TV • NASA</div>
-  </div>
+  <div class="ufo-craft ufo-1"><svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><ellipse cx="110" cy="40" rx="46" ry="24" fill="#38bdf8" opacity=".85"/><ellipse cx="110" cy="54" rx="95" ry="20" fill="#475569" stroke="#38bdf8" stroke-width="2"/><circle cx="42" cy="54" r="4" fill="#fff"/><circle cx="74" cy="59" r="4.5" fill="#38bdf8"/><circle cx="110" cy="61" r="5" fill="#fff"/><circle cx="146" cy="59" r="4.5" fill="#38bdf8"/><circle cx="178" cy="54" r="4" fill="#fff"/></svg></div>
+  <div class="ufo-craft ufo-2"><svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><ellipse cx="110" cy="40" rx="46" ry="24" fill="#ec4899" opacity=".85"/><ellipse cx="110" cy="54" rx="95" ry="20" fill="#3b0764" stroke="#ec4899" stroke-width="2"/><circle cx="42" cy="54" r="4" fill="#fff"/><circle cx="74" cy="59" r="4.5" fill="#f472b6"/><circle cx="110" cy="61" r="5" fill="#fff"/><circle cx="146" cy="59" r="4.5" fill="#f472b6"/><circle cx="178" cy="54" r="4" fill="#fff"/></svg></div>
+  <div class="ufo-craft ufo-3"><svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg"><ellipse cx="110" cy="40" rx="46" ry="24" fill="#a855f7" opacity=".75"/><ellipse cx="110" cy="54" rx="95" ry="20" fill="#1e1b4b" stroke="#c084fc" stroke-width="2"/><circle cx="45" cy="54" r="4" fill="#38bdf8"/><circle cx="88" cy="59" r="4.5" fill="#fff"/><circle cx="132" cy="59" r="4.5" fill="#fff"/><circle cx="175" cy="54" r="4" fill="#38bdf8"/></svg></div>
+  <div class="tf-satellite"><svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="45" width="55" height="30" fill="#1e3a8a" stroke="#38bdf8" stroke-width="2"/><rect x="160" y="45" width="55" height="30" fill="#1e3a8a" stroke="#38bdf8" stroke-width="2"/><rect x="70" y="30" width="80" height="60" rx="10" fill="#e2e8f0" stroke="#fff" stroke-width="2"/><rect x="80" y="38" width="60" height="30" rx="2" fill="white"/><rect x="80" y="38" width="60" height="6" fill="#ef3340"/><rect x="80" y="50" width="60" height="6" fill="#ef3340"/><rect x="80" y="62" width="60" height="6" fill="#ef3340"/><polygon points="80,38 105,53 80,68" fill="#0050a4"/><polygon points="88,53 90.5,49 94.5,49 91.5,46.5 92.5,42.5 88,45 83.5,42.5 84.5,46.5 81.5,49 85.5,49" fill="white"/><line x1="110" y1="30" x2="110" y2="12" stroke="#fff" stroke-width="2"/><circle cx="110" cy="10" r="5" fill="#f59e0b"/></svg><div class="tf-sat-label">🛰️ TROPICAL FLOW • SATELITE PR 🇵🇷</div></div>
+  <div class="tf-nasa"><svg viewBox="0 0 260 110" xmlns="http://www.w3.org/2000/svg"><ellipse cx="130" cy="55" rx="115" ry="18" fill="#e2e8f0" stroke="#fff" stroke-width="2"/><polygon points="20,55 45,35 45,75" fill="#ef4444"/><polygon points="240,55 215,35 215,75" fill="#1e3a8a"/><ellipse cx="130" cy="42" rx="40" ry="16" fill="#38bdf8" stroke="white" stroke-width="1.5" opacity=".9"/><rect x="95" y="62" width="70" height="12" rx="6" fill="#0f172a"/><circle cx="105" cy="68" r="3" fill="#f59e0b"/><circle cx="130" cy="68" r="3" fill="#10b981"/><circle cx="155" cy="68" r="3" fill="#ec4899"/><text x="130" y="92" text-anchor="middle" font-size="10" font-weight="900" fill="white" font-family="Arial">NASA • USA</text></svg><div class="tf-nasa-name">🚀 TROPICAL FLOW RADIO TV • NASA</div></div>
 </div>
-
 <div class="cyber-player-container">
   <button id="btnInstalar" style="display:block; width:100%; padding:14px; background:#ff2d92; color:white; border:none; border-radius:12px; font-weight:bold; font-size:16px; margin-bottom:14px; cursor:pointer; position:relative; z-index:2;">📲 INSTALAR APP - TROPICAL FLOW</button>
-  <div class="top-status-bar">
-    <div><span class="clock-title">HORA LOCAL</span><span class="clock-num" id="live-clock">00:00:00</span></div>
-    <div class="badge-live"><span class="dot-signal" id="signal-dot"></span><span class="text-signal" id="signal-text">OFFLINE</span></div>
-  </div>
-  <div class="flip-screen-container">
-    <button class="nav-arrow left-arrow" id="flip-prev" aria-label="Anterior">‹</button>
-    <div class="flip-card" id="flip-card">
-      <div class="flip-face"><img src="Tropical_Flow_Radio_TV_1600x900.jpg" class="brand-logo" alt="Tropical Flow Radio TV"></div>
-      <div class="flip-face flip-back"><img src="WE_MAKE_MUSIC_PR_1600x900.jpg" class="brand-logo" alt="WE MAKE MUSIC PR"><span class="logo-caption">WE MAKE MUSIC (PR) • 787-579-7226</span></div>
-    </div>
-    <button class="nav-arrow right-arrow" id="flip-next" aria-label="Siguiente">›</button>
-  </div>
-  <div class="song-metadata-box">
-    <div class="song-title-label">🎵 SONANDO AHORA</div>
-    <div class="song-now-playing" id="current-track-name">Cargando información de la emisora...</div>
-  </div>
-  <div class="stats-row">
-    <div class="stat-box"><span class="stat-label">👥 AUDIENCIA EN VIVO</span><span class="stat-value" id="listener-count">Conectando...</span></div>
-    <div class="stat-box"><span class="stat-label">📡 CALIDAD DE SEÑAL</span><span class="stat-value" id="quality-status">HD STEREO</span></div>
-  </div>
-  <div class="wave-equalizer" id="player-eq">
-    <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
-  </div>
-  <div class="control-center">
-    <button class="cyber-play-btn" id="master-btn" aria-label="Reproducir o Pausar"><span id="icon-svg">▶</span></button>
-    <div class="status-msg" id="status-message">Pulsa ▶ para escuchar en vivo</div>
-  </div>
-  <div class="volume-section">
-    <span class="volume-icon">🔊</span>
-    <input type="range" class="volume-slider" id="volume-slider" min="0" max="100" value="85">
-    <span class="volume-number" id="volume-number">85%</span>
-  </div>
-  <div class="real-eq-panel">
-    <div class="real-eq-heading"><span class="real-eq-title">🎛️ ECUALIZADOR PRO</span><span class="real-eq-badge" id="eq-status-badge">5 BANDAS</span></div>
-    <div class="eq-bands">
-      <div class="eq-band"><span class="eq-band-name">BASS</span><span class="eq-band-frequency">60Hz</span><div class="eq-slider-wrap"><input type="range" class="eq-slider" id="eq-60" min="-12" max="12" value="0"></div><span class="eq-band-value" id="eq-value-60">0 dB</span></div>
-      <div class="eq-band"><span class="eq-band-name">LOW</span><span class="eq-band-frequency">250Hz</span><div class="eq-slider-wrap"><input type="range" class="eq-slider" id="eq-250" min="-12" max="12" value="0"></div><span class="eq-band-value" id="eq-value-250">0 dB</span></div>
-      <div class="eq-band"><span class="eq-band-name">MID</span><span class="eq-band-frequency">1kHz</span><div class="eq-slider-wrap"><input type="range" class="eq-slider" id="eq-1000" min="-12" max="12" value="0"></div><span class="eq-band-value" id="eq-value-1000">0 dB</span></div>
-      <div class="eq-band"><span class="eq-band-name">HIGH</span><span class="eq-band-frequency">4kHz</span><div class="eq-slider-wrap"><input type="range" class="eq-slider" id="eq-4000" min="-12" max="12" value="0"></div><span class="eq-band-value" id="eq-value-4000">0 dB</span></div>
-      <div class="eq-band"><span class="eq-band-name">AIR</span><span class="eq-band-frequency">12kHz</span><div class="eq-slider-wrap"><input type="range" class="eq-slider" id="eq-12000" min="-12" max="12" value="0"></div><span class="eq-band-value" id="eq-value-12000">0 dB</span></div>
-    </div>
-    <div class="eq-reset-row"><span class="eq-description">Ajuste de frecuencias en tiempo real</span><button class="eq-reset-btn" id="eq-reset" type="button">Resetear</button></div>
-  </div>
-  <div class="history-box">
-    <span class="history-title">🕒 ÚLTIMAS CANCIONES QUE SONARON</span>
-    <ul class="history-list" id="history-list"><li>Esperando cambio de canción...</li></ul>
-  </div>
-  <div class="action-buttons">
-    <button class="action-btn" id="share-button" type="button">📲 Compartir</button>
-    <button class="action-btn whatsapp" id="request-button" type="button">💬 Pedir Canción</button>
-  </div>
+  <div class="top-status-bar"><div><span class="clock-title">HORA LOCAL</span><span class="clock-num" id="live-clock">00:00:00</span></div><div class="badge-live"><span class="dot-signal" id="signal-dot"></span><span class="text-signal" id="signal-text">OFFLINE</span></div></div>
+  <div class="flip-screen-container"><button class="nav-arrow left-arrow" id="flip-prev" aria-label="Anterior">‹</button><div class="flip-card" id="flip-card"><div class="flip-face"><img src="Tropical_Flow_Radio_TV_1600x900.jpg" class="brand-logo" alt="Tropical Flow Radio TV"></div><div class="flip-face flip-back"><img src="WE_MAKE_MUSIC_PR_1600x900.jpg" class="brand-logo" alt="WE MAKE MUSIC PR"><span class="logo-caption">WE MAKE MUSIC (PR) • 787-579-7226</span></div></div><button class="nav-arrow right-arrow" id="flip-next" aria-label="Siguiente">›</button></div>
+  <div class="song-metadata-box"><div class="song-title-label">🎵 SONANDO AHORA</div><div class="song-now-playing" id="current-track-name">Cargando información de la emisora...</div></div>
+  <div class="stats-row"><div class="stat-box"><span class="stat-label">👥 AUDIENCIA EN VIVO</span><span class="stat-value" id="listener-count">Conectando...</span></div><div class="stat-box"><span class="stat-label">📡 CALIDAD DE SEÑAL</span><span class="stat-value" id="quality-status">HD STEREO</span></div></div>
+  <div class="wave-equalizer" id="player-eq"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
+  <div class="control-center"><button class="cyber-play-btn" id="master-btn" aria-label="Reproducir o Pausar"><span id="icon-svg">▶</span></button><div class="status-msg" id="status-message">Pulsa ▶ para escuchar en vivo</div></div>
+  <div class="volume-section"><span class="volume-icon">🔊</span><input type="range" class="volume-slider" id="volume-slider" min="0" max="100" value="85"><span class="volume-number" id="volume-number">85%</span></div>
+  <div class="real-eq-panel"><div class="real-eq-heading"><span class="real-eq-title">🎛️ ECUALIZADOR PRO</span><span class="real-eq-badge" id="eq-status-badge">5 BANDAS</span></div><div class="eq-bands"><div class="eq-band"><span class="eq-band-name">BASS</span><span class="eq-band-frequency">60Hz</span><div class="eq-slider-wrap"><input type="range" class="eq-slider" id="eq-60" min="-12" max="12" value="0"></div><span class="eq-band-value" id="eq-value-60">0 dB</span></div><div class="eq-band"><span class="eq-band-name">LOW</span><span class="eq-band-frequency">250Hz</span><div class="eq-slider-wrap"><input type="range" class="eq-slider" id="eq-250" min="-12" max="12" value="0"></div><span class="eq-band-value" id="eq-value-250">0 dB</span></div><div class="eq-band"><span class="eq-band-name">MID</span><span class="eq-band-frequency">1kHz</span><div class="eq-slider-wrap"><input type="range" class="eq-slider" id="eq-1000" min="-12" max="12" value="0"></div><span class="eq-band-value" id="eq-value-1000">0 dB</span></div><div class="eq-band"><span class="eq-band-name">HIGH</span><span class="eq-band-frequency">4kHz</span><div class="eq-slider-wrap"><input type="range" class="eq-slider" id="eq-4000" min="-12" max="12" value="0"></div><span class="eq-band-value" id="eq-value-4000">0 dB</span></div><div class="eq-band"><span class="eq-band-name">AIR</span><span class="eq-band-frequency">12kHz</span><div class="eq-slider-wrap"><input type="range" class="eq-slider" id="eq-12000" min="-12" max="12" value="0"></div><span class="eq-band-value" id="eq-value-12000">0 dB</span></div></div><div class="eq-reset-row"><span class="eq-description">Ajuste de frecuencias en tiempo real</span><button class="eq-reset-btn" id="eq-reset" type="button">Resetear</button></div></div>
+  <div class="history-box"><span class="history-title">🕒 ÚLTIMAS CANCIONES QUE SONARON</span><ul class="history-list" id="history-list"><li>Esperando cambio de canción...</li></ul></div>
+  <div class="action-buttons"><button class="action-btn" id="share-button" type="button">📲 Compartir</button><button class="action-btn whatsapp" id="request-button" type="button">💬 Pedir Canción</button></div>
 </div>
 <audio id="core-audio" preload="auto" playsinline webkit-playsinline x-webkit-airplay="allow"></audio>
 <script>
-function updateClock(){
-  const now=new Date();
-  document.getElementById("live-clock").textContent=now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
-}
+function updateClock(){const now=new Date();document.getElementById("live-clock").textContent=now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});}
 updateClock(); setInterval(updateClock,1000);
-const flipCard=document.getElementById("flip-card");
-let isFlipped=false;
+const flipCard=document.getElementById("flip-card");let isFlipped=false;
 function toggleFlip(){isFlipped=!isFlipped;flipCard.classList.toggle("is-flipped",isFlipped);}
 let flipTimer=setInterval(toggleFlip,7000);
 document.getElementById("flip-prev").addEventListener("click",toggleFlip);
@@ -349,47 +260,31 @@ const qualityStatus=document.getElementById("quality-status");
 const waveEq=document.getElementById("player-eq");
 const statusMessage=document.getElementById("status-message");
 const historyList=document.getElementById("history-list");
-// --- FIX iPHONE: Detectar iOS ---
 const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let currentSongText=""; let historyItems=[];
 try{const s=JSON.parse(localStorage.getItem("tf_song_history")||"[]");historyItems=Array.isArray(s)?s:[];}catch(e){historyItems=[];}
-function renderHistory(){
-  historyList.innerHTML="";
-  if(historyItems.length===0){const li=document.createElement("li");li.textContent="Aún no hay historial reciente.";historyList.appendChild(li);return;}
-  historyItems.forEach(t=>{const li=document.createElement("li");li.textContent=t;historyList.appendChild(li);});
-}
+function renderHistory(){historyList.innerHTML="";if(historyItems.length===0){const li=document.createElement("li");li.textContent="Aún no hay historial reciente.";historyList.appendChild(li);return;}historyItems.forEach(t=>{const li=document.createElement("li");li.textContent=t;historyList.appendChild(li);});}
 renderHistory();
-function addToHistory(t){
-  if(!t||t==="Tropical Flow Radio TV"||historyItems[0]===t) return;
-  historyItems.unshift(t);historyItems=historyItems.slice(0,5);
-  try{localStorage.setItem("tf_song_history",JSON.stringify(historyItems));}catch(e){}
-  renderHistory();
-}
+function addToHistory(t){if(!t||t==="Tropical Flow Radio TV"||historyItems[0]===t) return;historyItems.unshift(t);historyItems=historyItems.slice(0,5);try{localStorage.setItem("tf_song_history",JSON.stringify(historyItems));}catch(e){}renderHistory();}
 function setSignal(state,label){signalDot.classList.remove("active","connecting","error");if(state)signalDot.classList.add(state);signalText.textContent=label;}
 function setPlayingUI(playing){icon.textContent=playing?"Ⅱ":"▶";waveEq.classList.toggle("playing",playing);trackName.classList.toggle("playing",playing);}
-function extractCasterSource(raw){ return null; }
+// --- AUDIENCIA SONICPANEL - VERSION SEGURA ---
 async function fetchStatsWithFallback(){
-  const urls=[
-    "https://radiostreaming.pro:8388/status-json.xsl",
-    "https://radiostreaming.pro:8388/stats?sid=1&json=1"
-  ];
+  const urls=["https://radiostreaming.pro:8388/status-json.xsl","https://radiostreaming.pro:8388/stats?sid=1&json=1"];
   for(const url of urls){
     try{
       const res=await fetch(url,{cache:"no-store"});
       if(!res.ok) continue;
       const j=await res.json();
-      // Icecast
       if(j.icestats && j.icestats.source){
         let src = Array.isArray(j.icestats.source) ? j.icestats.source[0] : j.icestats.source;
         return { listeners: src.listeners, title: src.title, bitrate: src.bitrate };
       }
-      // Shoutcast
       if(j.currentlisteners !== undefined) return { listeners: j.currentlisteners, title: j.songtitle, bitrate: j.bitrate };
     }catch(e){}
   }
   return null;
 }
-function firstValidNumber(...v){for(const x of v){if(x!==undefined&&x!==null&&x!==""&&Number.isFinite(Number(x)))return Number(x);}return null;}
 async function updateStationInfo(){
   const source=await fetchStatsWithFallback();
   if(!source){if(!currentSongText)trackName.textContent="Tropical Flow Radio TV - En Vivo";listenerCount.textContent="En línea";return;}
@@ -402,77 +297,23 @@ async function updateStationInfo(){
   }
   if(source.bitrate) qualityStatus.textContent = source.bitrate + " kbps";
 }
-  const meta=source.metadata||{};
-  const newTitle=(source["display-title"]||source.display_title||meta.song||meta.title||source.title||source.server_name||"Tropical Flow Radio TV").trim();
-  if(newTitle){if(currentSongText&&currentSongText!==newTitle)addToHistory(currentSongText);currentSongText=newTitle;trackName.textContent=newTitle;}
-  const listeners=firstValidNumber(source.listeners,source.listener_count);
-  listenerCount.textContent=listeners!==null?`${listeners} oyentes`:"En línea";
-  if(source.bitrate) qualityStatus.textContent=`${source.bitrate} kbps`;
-}
 updateStationInfo(); let metadataTimer=setInterval(updateStationInfo,12000);
 let audioContext=null,sourceNode=null,filters=[],masterGain=null,audioGraphReady=false,graphFailed=false;
 let keepStreamPlaying=false,userPausedStream=false,resumeTimer=null,resumeAttempts=0;
 const EQ_BANDS=[{id:"eq-60",valueId:"eq-value-60",frequency:60,type:"lowshelf"},{id:"eq-250",valueId:"eq-value-250",frequency:250,type:"peaking"},{id:"eq-1000",valueId:"eq-value-1000",frequency:1000,type:"peaking"},{id:"eq-4000",valueId:"eq-value-4000",frequency:4000,type:"peaking"},{id:"eq-12000",valueId:"eq-value-12000",frequency:12000,type:"highshelf"}];
 const volumeSlider=document.getElementById("volume-slider"),volumeNumber=document.getElementById("volume-number");
-function updateMasterVolume(){
-  const v=Math.max(0,Math.min(100,Number(volumeSlider?.value ?? 85)))/100;
-  try{audioPlayer.volume=v;}catch(e){}
-  if(masterGain&&audioContext&&!IS_IOS){masterGain.gain.setTargetAtTime(v,audioContext.currentTime,.025);}
-  if(volumeNumber)volumeNumber.textContent=Math.round(v*100)+"%";
-}
-function createAudioGraph(){
-  if(IS_IOS){ document.getElementById("eq-status-badge").textContent="MODO iPHONE · DIRECTO"; return false; }
-  if(audioGraphReady) return true; if(graphFailed) return false;
-  try{
-    const AudioCtx=window.AudioContext||window.webkitAudioContext; if(!AudioCtx) throw new Error("No Web Audio");
-    audioPlayer.crossOrigin="anonymous"; audioContext=new AudioCtx();
-    sourceNode=audioContext.createMediaElementSource(audioPlayer);
-    let prev=sourceNode;
-    filters=EQ_BANDS.map(b=>{const f=audioContext.createBiquadFilter();f.type=b.type;f.frequency.value=b.frequency;f.Q.value=1;f.gain.value=0;prev.connect(f);prev=f;return f;});
-    masterGain=audioContext.createGain(); masterGain.gain.value=Number(volumeSlider?.value ?? 85)/100;
-    prev.connect(masterGain); masterGain.connect(audioContext.destination);
-    audioGraphReady=true; updateAllEQDisplays(); updateMasterVolume();
-    document.getElementById("eq-status-badge").textContent="5 BANDAS · ACTIVO"; return true;
-  }catch(e){graphFailed=true;document.getElementById("eq-status-badge").textContent="MODO DIRECTO";return false;}
-}
-function updateEQBand(i){
-  const band=EQ_BANDS[i],slider=document.getElementById(band.id),display=document.getElementById(band.valueId);
-  if(!slider) return; const val=Number(slider.value);
-  if(filters[i]&&audioContext&&!IS_IOS) filters[i].gain.setTargetAtTime(val,audioContext.currentTime,.015);
-  if(display) display.textContent=(val>0?"+":"")+val+" dB";
-}
+function updateMasterVolume(){const v=Math.max(0,Math.min(100,Number(volumeSlider?.value ?? 85)))/100;try{audioPlayer.volume=v;}catch(e){}if(masterGain&&audioContext&&!IS_IOS){masterGain.gain.setTargetAtTime(v,audioContext.currentTime,.025);}if(volumeNumber)volumeNumber.textContent=Math.round(v*100)+"%";}
+function createAudioGraph(){if(IS_IOS){ document.getElementById("eq-status-badge").textContent="MODO iPHONE · DIRECTO"; return false; }if(audioGraphReady) return true; if(graphFailed) return false;try{const AudioCtx=window.AudioContext||window.webkitAudioContext; if(!AudioCtx) throw new Error("No Web Audio");audioPlayer.crossOrigin="anonymous"; audioContext=new AudioCtx();sourceNode=audioContext.createMediaElementSource(audioPlayer);let prev=sourceNode;filters=EQ_BANDS.map(b=>{const f=audioContext.createBiquadFilter();f.type=b.type;f.frequency.value=b.frequency;f.Q.value=1;f.gain.value=0;prev.connect(f);prev=f;return f;});masterGain=audioContext.createGain(); masterGain.gain.value=Number(volumeSlider?.value ?? 85)/100;prev.connect(masterGain); masterGain.connect(audioContext.destination);audioGraphReady=true; updateAllEQDisplays(); updateMasterVolume();document.getElementById("eq-status-badge").textContent="5 BANDAS · ACTIVO"; return true;}catch(e){graphFailed=true;document.getElementById("eq-status-badge").textContent="MODO DIRECTO";return false;}}
+function updateEQBand(i){const band=EQ_BANDS[i],slider=document.getElementById(band.id),display=document.getElementById(band.valueId);if(!slider) return; const val=Number(slider.value);if(filters[i]&&audioContext&&!IS_IOS) filters[i].gain.setTargetAtTime(val,audioContext.currentTime,.015);if(display) display.textContent=(val>0?"+":"")+val+" dB";}
 function updateAllEQDisplays(){EQ_BANDS.forEach((b,i)=>{const s=document.getElementById(b.id);if(s){updateEQBand(i);if(!s.dataset.bound){s.addEventListener("input",()=>updateEQBand(i));s.dataset.bound="1";}}});}
 function resetEQ(){EQ_BANDS.forEach((b,i)=>{const s=document.getElementById(b.id);if(s)s.value=0;updateEQBand(i);});}
 updateAllEQDisplays(); document.getElementById("eq-reset").addEventListener("click",resetEQ);
 if(IS_IOS){ const badge=document.getElementById("eq-status-badge"); if(badge) badge.textContent="MODO iPHONE · DIRECTO"; }
-async function startStream(){
-  if(!audioPlayer.paused){keepStreamPlaying=true;userPausedStream=false;return;}
-  keepStreamPlaying=true;userPausedStream=false;resumeAttempts=0;
-  statusMessage.textContent="Conectando con Tropical Flow Radio TV…"; setSignal("connecting","CONECTANDO");
-  try{
-    if(!IS_IOS){
-      const graphOK=createAudioGraph(); if(graphOK&&audioContext.state==="suspended") await audioContext.resume();
-    } else {
-      audioPlayer.removeAttribute("crossorigin");
-    }
-    if(!audioPlayer.src||audioPlayer.src!==STREAM_URL){audioPlayer.src=STREAM_URL;audioPlayer.load();}
-    await audioPlayer.play(); statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!"; setSignal("active","EN VIVO"); setPlayingUI(true); updateStationInfo();
-  }catch(err){
-    if(!IS_IOS && audioPlayer.crossOrigin){audioPlayer.removeAttribute("crossorigin");audioPlayer.src=STREAM_URL;audioPlayer.load();
-      try{await audioPlayer.play();document.getElementById("eq-status-badge").textContent="AUDIO DIRECTO";statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!";setSignal("active","EN VIVO");setPlayingUI(true);return;}catch(e2){}
-    }
-    keepStreamPlaying=false; statusMessage.textContent="No se pudo conectar. Verifica que la radio esté transmitiendo."; setSignal("error","DESCONECTADO"); setPlayingUI(false);
-  }
-}
+async function startStream(){if(!audioPlayer.paused){keepStreamPlaying=true;userPausedStream=false;return;}keepStreamPlaying=true;userPausedStream=false;resumeAttempts=0;statusMessage.textContent="Conectando con Tropical Flow Radio TV…"; setSignal("connecting","CONECTANDO");try{if(!IS_IOS){const graphOK=createAudioGraph(); if(graphOK&&audioContext.state==="suspended") await audioContext.resume();} else {audioPlayer.removeAttribute("crossorigin");}if(!audioPlayer.src||audioPlayer.src!==STREAM_URL){audioPlayer.src=STREAM_URL;audioPlayer.load();}await audioPlayer.play(); statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!"; setSignal("active","EN VIVO"); setPlayingUI(true); updateStationInfo();}catch(err){if(!IS_IOS && audioPlayer.crossOrigin){audioPlayer.removeAttribute("crossorigin");audioPlayer.src=STREAM_URL;audioPlayer.load();try{await audioPlayer.play();document.getElementById("eq-status-badge").textContent="AUDIO DIRECTO";statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!";setSignal("active","EN VIVO");setPlayingUI(true);return;}catch(e2){}}keepStreamPlaying=false; statusMessage.textContent="No se pudo conectar. Verifica que la radio esté transmitiendo."; setSignal("error","DESCONECTADO"); setPlayingUI(false);}}
 function stopStream(){userPausedStream=true;keepStreamPlaying=false;if(resumeTimer){clearTimeout(resumeTimer);resumeTimer=null;}audioPlayer.pause();setPlayingUI(false);statusMessage.textContent="Reproducción detenida. Pulsa ▶ para escuchar.";setSignal("","OFFLINE");}
 masterButton.addEventListener("click",()=>audioPlayer.paused?startStream():stopStream());
 audioPlayer.addEventListener("playing",()=>{keepStreamPlaying=true;userPausedStream=false;resumeAttempts=0;setSignal("active","EN VIVO");setPlayingUI(true);statusMessage.textContent="¡Tropical Flow Radio TV está en el aire!";});
-async function tryResumeAfterInterruption(){
-  if(!keepStreamPlaying||userPausedStream||!audioPlayer.paused||!audioPlayer.src||audioPlayer.ended) return;
-  if(resumeAttempts>=2) return; resumeAttempts++;
-  try{if(audioContext&&audioContext.state==="suspended"&&!IS_IOS) await audioContext.resume(); await audioPlayer.play();}
-  catch(e){setSignal("connecting","TOCA ▶ PARA REANUDAR");statusMessage.textContent="El dispositivo interrumpió el audio. Pulsa ▶ para continuar.";}
-}
+async function tryResumeAfterInterruption(){if(!keepStreamPlaying||userPausedStream||!audioPlayer.paused||!audioPlayer.src||audioPlayer.ended) return;if(resumeAttempts>=2) return; resumeAttempts++;try{if(audioContext&&audioContext.state==="suspended"&&!IS_IOS) await audioContext.resume(); await audioPlayer.play();}catch(e){setSignal("connecting","TOCA ▶ PARA REANUDAR");statusMessage.textContent="El dispositivo interrumpió el audio. Pulsa ▶ para continuar.";}}
 audioPlayer.addEventListener("pause",()=>{if(!audioPlayer.ended)setPlayingUI(false);if(keepStreamPlaying&&!userPausedStream){if(resumeTimer)clearTimeout(resumeTimer);resumeTimer=setTimeout(tryResumeAfterInterruption,900);}});
 audioPlayer.addEventListener("ended",()=>{keepStreamPlaying=false;setPlayingUI(false);});
 audioPlayer.addEventListener("waiting",()=>{setSignal("connecting","CONECTANDO");statusMessage.textContent="Conectando con la señal…";});
@@ -480,16 +321,8 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&keepStrea
 window.addEventListener("pageshow",()=>{if(keepStreamPlaying&&audioPlayer.paused)setTimeout(tryResumeAfterInterruption,350);});
 audioPlayer.volume=.85; if(volumeSlider){volumeSlider.addEventListener("input",updateMasterVolume);volumeSlider.addEventListener("change",updateMasterVolume);} updateMasterVolume();
 const REQUEST_WHATSAPP_NUMBER="19393142657";
-async function shareRadio(){
-  const shareUrl=window.location.href; const shareText="🌴🎧 Escucha Tropical Flow Radio TV — Música y señal digital desde Puerto Rico 🇵🇷";
-  if(navigator.share){try{await navigator.share({title:"Tropical Flow Radio TV",text:shareText,url:shareUrl});return;}catch(e){}}
-  const whatsappUrl=`https://wa.me/${REQUEST_WHATSAPP_NUMBER}?text=${encodeURIComponent(shareText+"\n"+shareUrl)}`; window.open(whatsappUrl,"_blank");
-}
-function requestSong(){
-  const shareUrl=window.location.href;
-  const message="🎤 Hola Tropical Flow Radio TV 🌴📻\n\nQuiero solicitar una canción.\n\nCanción: __________________\nArtista: __________________\n\n🌴 Tropical Flow Radio TV 🇵🇷\n"+shareUrl;
-  const whatsappUrl=`https://wa.me/${REQUEST_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`; window.open(whatsappUrl,"_blank");
-}
+async function shareRadio(){const shareUrl=window.location.href; const shareText="🌴🎧 Escucha Tropical Flow Radio TV — Música y señal digital desde Puerto Rico 🇵🇷";if(navigator.share){try{await navigator.share({title:"Tropical Flow Radio TV",text:shareText,url:shareUrl});return;}catch(e){}}const whatsappUrl=`https://wa.me/${REQUEST_WHATSAPP_NUMBER}?text=${encodeURIComponent(shareText+"\n"+shareUrl)}`; window.open(whatsappUrl,"_blank");}
+function requestSong(){const shareUrl=window.location.href;const message="🎤 Hola Tropical Flow Radio TV 🌴📻\n\nQuiero solicitar una canción.\n\nCanción: __________________\nArtista: __________________\n\n🌴 Tropical Flow Radio TV 🇵🇷\n"+shareUrl;const whatsappUrl=`https://wa.me/${REQUEST_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`; window.open(whatsappUrl,"_blank");}
 document.getElementById("share-button").addEventListener("click",shareRadio);
 document.getElementById("request-button").addEventListener("click",requestSong);
 const cinemaIntro=document.getElementById("cinema-intro");
@@ -501,66 +334,20 @@ const act2=document.getElementById("cinema-act-2");
 const act3=document.getElementById("cinema-act-3");
 const reelNumber=document.getElementById("reel-number");
 let sequenceStarted=false,curtainsOpened=false,cinemaTimers=[];
-function playCinemaTone(type){
-  try{
-    const Ctx=window.AudioContext||window.webkitAudioContext; if(!Ctx) return;
-    const ctx=new Ctx(),osc=ctx.createOscillator(),gain=ctx.createGain();
-    osc.connect(gain); gain.connect(ctx.destination); const now=ctx.currentTime;
-    if(type==="beep"){osc.type="sine";osc.frequency.setValueAtTime(1000,now);gain.gain.setValueAtTime(0.12,now);gain.gain.exponentialRampToValueAtTime(0.001,now+0.12);osc.start(now);osc.stop(now+0.13);}
-    else if(type==="boom"){osc.type="sawtooth";osc.frequency.setValueAtTime(65,now);osc.frequency.exponentialRampToValueAtTime(140,now+1.4);gain.gain.setValueAtTime(0.01,now);gain.gain.linearRampToValueAtTime(0.18,now+0.6);gain.gain.exponentialRampToValueAtTime(0.001,now+1.8);osc.start(now);osc.stop(now+1.85);}
-  }catch(e){}
-}
+function playCinemaTone(type){try{const Ctx=window.AudioContext||window.webkitAudioContext; if(!Ctx) return;const ctx=new Ctx(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.connect(gain); gain.connect(ctx.destination); const now=ctx.currentTime;if(type==="beep"){osc.type="sine";osc.frequency.setValueAtTime(1000,now);gain.gain.setValueAtTime(0.12,now);gain.gain.exponentialRampToValueAtTime(0.001,now+0.12);osc.start(now);osc.stop(now+0.13);}else if(type==="boom"){osc.type="sawtooth";osc.frequency.setValueAtTime(65,now);osc.frequency.exponentialRampToValueAtTime(140,now+1.4);gain.gain.setValueAtTime(0.01,now);gain.gain.linearRampToValueAtTime(0.18,now+0.6);gain.gain.exponentialRampToValueAtTime(0.001,now+1.8);osc.start(now);osc.stop(now+1.85);}}catch(e){}}
 function showCinemaAct(el){[act1,act2,act3].forEach(a=>a.classList.remove("active"));if(el)el.classList.add("active");}
 const tfTunnelOverlay=document.getElementById("tf-tunnel-overlay");
 let tfTunnelStarted=false; let tfTunnelTimers=[];
-function startTFTunnelSequence(autoPlayAudio){
-  if(tfTunnelStarted||!tfTunnelOverlay) return; tfTunnelStarted=true;
-  tfTunnelTimers.forEach(t=>clearTimeout(t)); tfTunnelTimers=[];
-  tfTunnelOverlay.style.display=""; tfTunnelOverlay.classList.add("active");
-  tfTunnelTimers.push(setTimeout(()=>{tfTunnelOverlay.classList.add("portal-open");},3200));
-  tfTunnelTimers.push(setTimeout(()=>{tfTunnelOverlay.classList.add("exit");},5100));
-  tfTunnelTimers.push(setTimeout(()=>{tfTunnelOverlay.classList.remove("active","portal-open","exit");tfTunnelOverlay.style.display="none";document.body.classList.add("tf-player-revealed");if(autoPlayAudio)startStream();},6100));
-}
-function openCurtainsAndPlay(autoPlayAudio){
-  if(curtainsOpened) return; curtainsOpened=true; cinemaTimers.forEach(t=>clearTimeout(t));
-  if(skipCinemaBtn) skipCinemaBtn.style.display="none";
-  cinemaIntro.classList.add("curtains-open");
-  setTimeout(()=>{cinemaIntro.style.display="none";startTFTunnelSequence(autoPlayAudio);},1850);
-}
-function startCinemaShow(){
-  if(sequenceStarted) return; sequenceStarted=true;
-  cinemaWelcome.style.display="none"; cinemaIntro.classList.add("lights-dimmed"); playCinemaTone("boom"); showCinemaAct(act1);
-  cinemaTimers.push(setTimeout(()=>{showCinemaAct(act2);reelNumber.textContent="3";playCinemaTone("beep");},2400));
-  cinemaTimers.push(setTimeout(()=>{reelNumber.textContent="2";playCinemaTone("beep");},3400));
-  cinemaTimers.push(setTimeout(()=>{reelNumber.textContent="1";playCinemaTone("beep");},4400));
-  cinemaTimers.push(setTimeout(()=>{showCinemaAct(act3);playCinemaTone("boom");},5400));
-  cinemaTimers.push(setTimeout(()=>{openCurtainsAndPlay(true);},6900));
-}
+function startTFTunnelSequence(autoPlayAudio){if(tfTunnelStarted||!tfTunnelOverlay) return; tfTunnelStarted=true;tfTunnelTimers.forEach(t=>clearTimeout(t)); tfTunnelTimers=[];tfTunnelOverlay.style.display=""; tfTunnelOverlay.classList.add("active");tfTunnelTimers.push(setTimeout(()=>{tfTunnelOverlay.classList.add("portal-open");},3200));tfTunnelTimers.push(setTimeout(()=>{tfTunnelOverlay.classList.add("exit");},5100));tfTunnelTimers.push(setTimeout(()=>{tfTunnelOverlay.classList.remove("active","portal-open","exit");tfTunnelOverlay.style.display="none";document.body.classList.add("tf-player-revealed");if(autoPlayAudio)startStream();},6100));}
+function openCurtainsAndPlay(autoPlayAudio){if(curtainsOpened) return; curtainsOpened=true; cinemaTimers.forEach(t=>clearTimeout(t));if(skipCinemaBtn) skipCinemaBtn.style.display="none";cinemaIntro.classList.add("curtains-open");setTimeout(()=>{cinemaIntro.style.display="none";startTFTunnelSequence(autoPlayAudio);},1850);}
+function startCinemaShow(){if(sequenceStarted) return; sequenceStarted=true;cinemaWelcome.style.display="none"; cinemaIntro.classList.add("lights-dimmed"); playCinemaTone("boom"); showCinemaAct(act1);cinemaTimers.push(setTimeout(()=>{showCinemaAct(act2);reelNumber.textContent="3";playCinemaTone("beep");},2400));cinemaTimers.push(setTimeout(()=>{reelNumber.textContent="2";playCinemaTone("beep");},3400));cinemaTimers.push(setTimeout(()=>{reelNumber.textContent="1";playCinemaTone("beep");},4400));cinemaTimers.push(setTimeout(()=>{showCinemaAct(act3);playCinemaTone("boom");},5400));cinemaTimers.push(setTimeout(()=>{openCurtainsAndPlay(true);},6900));}
 cinemaEnterBtn.addEventListener("click",startCinemaShow);
 skipCinemaBtn.addEventListener("click",()=>openCurtainsAndPlay(true));
 window.addEventListener("beforeunload",()=>{clearInterval(flipTimer);clearInterval(metadataTimer);});
 let deferredPrompt;
 const btnInstalar = document.getElementById('btnInstalar');
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  if(btnInstalar) btnInstalar.style.display = 'block';
-});
-if(btnInstalar){
-  btnInstalar.addEventListener('click', async () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      btnInstalar.style.display = 'none';
-    } else {
-      alert('Dale a los 3 puntitos de arriba > Agregar a pantalla principal');
-    }
-  });
-  if(/iPhone|iPad|iPod/.test(navigator.userAgent)){
-    btnInstalar.style.display = 'block';
-  }
-}
+window.addEventListener('beforeinstallprompt', (e) => {e.preventDefault();deferredPrompt = e;if(btnInstalar) btnInstalar.style.display = 'block';});
+if(btnInstalar){btnInstalar.addEventListener('click', async () => {if (deferredPrompt) {deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt = null;btnInstalar.style.display = 'none';} else {alert('Dale a los 3 puntitos de arriba > Agregar a pantalla principal');}});if(/iPhone|iPad|iPod/.test(navigator.userAgent)){btnInstalar.style.display = 'block';}}
 </script>
 </body>
 </html>
