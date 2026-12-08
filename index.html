@@ -299,9 +299,9 @@ document.getElementById("flip-next").addEventListener("click",toggleFlip);
 
 const SONIC_HOST="radiostreaming.pro";
 const SONIC_PORT="8388";
-const STREAM_URL=`https://${SONIC_HOST}/${SONIC_PORT}/stream`;
+const STREAM_URL=`https://${SONIC_HOST}:${SONIC_PORT}/stream`;
 const STATS_JSON_URL=`https://${SONIC_HOST}/cp/get_info.php?p=${SONIC_PORT}`;
-const SHOUTCAST_STATS_URL=`https://${SONIC_HOST}/${SONIC_PORT}/stats?sid=1&json=1`;
+const SHOUTCAST_STATS_URL=`https://${SONIC_HOST}:${SONIC_PORT}/stats?sid=1&json=1`;
 
 const audioPlayer=document.getElementById("core-audio");
 const masterButton=document.getElementById("master-btn");
