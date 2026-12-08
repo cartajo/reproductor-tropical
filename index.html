@@ -268,35 +268,55 @@ renderHistory();
 function addToHistory(t){if(!t||t==="Tropical Flow Radio TV"||historyItems[0]===t) return;historyItems.unshift(t);historyItems=historyItems.slice(0,5);try{localStorage.setItem("tf_song_history",JSON.stringify(historyItems));}catch(e){}renderHistory();}
 function setSignal(state,label){signalDot.classList.remove("active","connecting","error");if(state)signalDot.classList.add(state);signalText.textContent=label;}
 function setPlayingUI(playing){icon.textContent=playing?"Ⅱ":"▶";waveEq.classList.toggle("playing",playing);trackName.classList.toggle("playing",playing);}
-// --- AUDIENCIA SONICPANEL - VERSION SEGURA ---
-// --- AUDIENCIA SONICPANEL (SHOUTCAST V2) CON RESCATE CORS ---
-async function fetchStatsWithFallback() {
-  const targetUrl = "https://radiostreaming.pro:8388/stats?sid=1&json=1";
-  const endpoints = [
-    targetUrl,
-    "https://allorigins.win" + encodeURIComponent(targetUrl),
-    "https://corsproxy.io?" + encodeURIComponent(targetUrl)
-  ];
+// --- AUDIENCIA SONICPANEL (SHOUTCAST V2 VIA JSONP) ---
+function fetchStatsWithFallback() {
+  return new Promise((resolve) => {
+    const callbackName = "sc_stats_" + Date.now();
+    const script = document.createElement("script");
+    let finished = false;
 
-  for (const url of endpoints) {
-    try {
-      const res = await fetch(url, { cache: "no-store" });
-      if (!res.ok) continue;
-      const j = await res.json();
+    const cleanup = () => {
+      if (script.parentNode) script.parentNode.removeChild(script);
+      delete window[callbackName];
+    };
 
-      // Formato exacto de tu servidor SonicPanel / SHOUTcast v2
-      if (j && j.currentlisteners !== undefined) {
-        return {
-          listeners: j.currentlisteners,
-          title: j.songtitle,
-          bitrate: j.bitrate
-        };
+    const timeout = setTimeout(() => {
+      if (!finished) {
+        finished = true;
+        cleanup();
+        resolve(null);
       }
-    } catch (e) {
-      // Si falla por CORS en el directo, pasa automáticamente al proxy
-    }
-  }
-  return null;
+    }, 5000);
+
+    window[callbackName] = function (j) {
+      if (!finished) {
+        finished = true;
+        clearTimeout(timeout);
+        cleanup();
+        if (j && j.currentlisteners !== undefined) {
+          resolve({
+            listeners: j.currentlisteners,
+            title: j.songtitle,
+            bitrate: j.bitrate
+          });
+        } else {
+          resolve(null);
+        }
+      }
+    };
+
+    script.src = "https://radiostreaming.pro" + callbackName + "&_=" + Date.now();
+    script.onerror = () => {
+      if (!finished) {
+        finished = true;
+        clearTimeout(timeout);
+        cleanup();
+        resolve(null);
+      }
+    };
+
+    document.body.appendChild(script);
+  });
 }
 
 async function updateStationInfo() {
