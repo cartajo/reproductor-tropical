@@ -382,20 +382,38 @@ function extractCasterSource(raw){
   return root.source;
 }
 async function fetchStatsWithFallback(){
-  const urls=[STATS_URL+"?t="+Date.now(),"https://allorigins.win"+encodeURIComponent(STATS_URL+"?t="+Date.now())];
-  for(const url of urls){try{const res=await fetch(url,{cache:"no-store"});if(!res.ok)continue;const j=await res.json();const src=extractCasterSource(j);if(src)return src;}catch(e){}}
+  const urls=[
+    "https://radiostreaming.pro:8388/status-json.xsl",
+    "https://radiostreaming.pro:8388/stats?sid=1&json=1"
+  ];
+  for(const url of urls){
+    try{
+      const res=await fetch(url,{cache:"no-store"});
+      if(!res.ok) continue;
+      const j=await res.json();
+      // Icecast
+      if(j.icestats && j.icestats.source){
+        let src = Array.isArray(j.icestats.source) ? j.icestats.source[0] : j.icestats.source;
+        return { listeners: src.listeners, title: src.title, bitrate: src.bitrate };
+      }
+      // Shoutcast
+      if(j.currentlisteners !== undefined) return { listeners: j.currentlisteners, title: j.songtitle, bitrate: j.bitrate };
+    }catch(e){}
+  }
   return null;
 }
 function firstValidNumber(...v){for(const x of v){if(x!==undefined&&x!==null&&x!==""&&Number.isFinite(Number(x)))return Number(x);}return null;}
 async function updateStationInfo(){
   const source=await fetchStatsWithFallback();
   if(!source){if(!currentSongText)trackName.textContent="Tropical Flow Radio TV - En Vivo";listenerCount.textContent="En línea";return;}
-  const meta=source.metadata||{};
-  const newTitle=(source["display-title"]||source.display_title||meta.song||meta.title||source.title||source.server_name||"Tropical Flow Radio TV").trim();
-  if(newTitle){if(currentSongText&&currentSongText!==newTitle)addToHistory(currentSongText);currentSongText=newTitle;trackName.textContent=newTitle;}
-  const listeners=firstValidNumber(source.listeners,source.listener_count);
-  listenerCount.textContent=listeners!==null?`${listeners} oyentes`:"En línea";
-  if(source.bitrate) qualityStatus.textContent=`${source.bitrate} kbps`;
+  if(source.title && source.title !== currentSongText){
+    if(currentSongText) addToHistory(currentSongText);
+    currentSongText=source.title; trackName.textContent=source.title;
+  }
+  if(source.listeners !== undefined && source.listeners !== null){
+    listenerCount.textContent = source.listeners + " oyentes";
+  }
+  if(source.bitrate) qualityStatus.textContent = source.bitrate + " kbps";
 }
 updateStationInfo(); let metadataTimer=setInterval(updateStationInfo,12000);
 let audioContext=null,sourceNode=null,filters=[],masterGain=null,audioGraphReady=false,graphFailed=false;
