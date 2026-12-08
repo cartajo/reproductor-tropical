@@ -334,11 +334,10 @@ function toggleFlip(){isFlipped=!isFlipped;flipCard.classList.toggle("is-flipped
 let flipTimer=setInterval(toggleFlip,7000);
 document.getElementById("flip-prev").addEventListener("click",toggleFlip);
 document.getElementById("flip-next").addEventListener("click",toggleFlip);
-const CASTER_HOST="sapircast.caster.fm";
-const CASTER_PORT="16693";
-const STREAM_MOUNT="/kidAJ";
-const STREAM_URL=`https://${CASTER_HOST}:${CASTER_PORT}${STREAM_MOUNT}`;
-const STATS_URL=`https://${CASTER_HOST}:${CASTER_PORT}/admin/publicstats.json`;
+// --- NUEVO SERVIDOR RADIOSTREAMING.PRO - TROPICAL FLOW ---
+const STREAM_URL="https://radiostreaming.pro:8388/stream";
+const STATS_URL="";
+const STREAM_MOUNT="/stream";
 const audioPlayer=document.getElementById("core-audio");
 const masterButton=document.getElementById("master-btn");
 const icon=document.getElementById("icon-svg");
@@ -368,22 +367,8 @@ function addToHistory(t){
 }
 function setSignal(state,label){signalDot.classList.remove("active","connecting","error");if(state)signalDot.classList.add(state);signalText.textContent=label;}
 function setPlayingUI(playing){icon.textContent=playing?"Ⅱ":"▶";waveEq.classList.toggle("playing",playing);trackName.classList.toggle("playing",playing);}
-function extractCasterSource(raw){
-  if(!raw) return null;
-  let root=Array.isArray(raw)?(raw[1]||raw[0]):raw;
-  if(root&&root.icestats) root=root.icestats;
-  if(!root||!root.source) return null;
-  if(typeof root.source==="object"&&!Array.isArray(root.source)){
-    if(root.source[STREAM_MOUNT]) return root.source[STREAM_MOUNT];
-    const c=STREAM_MOUNT.replace("/",""); if(root.source[c]) return root.source[c];
-    const k=Object.keys(root.source); return k.length>0?root.source[k[0]]:null;
-  }
-  if(Array.isArray(root.source)){return root.source.find(s=>String(s.listenurl||s.mount||"").includes(STREAM_MOUNT))||root.source[0];}
-  return root.source;
-}
+function extractCasterSource(raw){ return null; }
 async function fetchStatsWithFallback(){
-  const urls=[STATS_URL+"?t="+Date.now(),"https://allorigins.win"+encodeURIComponent(STATS_URL+"?t="+Date.now())];
-  for(const url of urls){try{const res=await fetch(url,{cache:"no-store"});if(!res.ok)continue;const j=await res.json();const src=extractCasterSource(j);if(src)return src;}catch(e){}}
   return null;
 }
 function firstValidNumber(...v){for(const x of v){if(x!==undefined&&x!==null&&x!==""&&Number.isFinite(Number(x)))return Number(x);}return null;}
@@ -404,13 +389,11 @@ const EQ_BANDS=[{id:"eq-60",valueId:"eq-value-60",frequency:60,type:"lowshelf"},
 const volumeSlider=document.getElementById("volume-slider"),volumeNumber=document.getElementById("volume-number");
 function updateMasterVolume(){
   const v=Math.max(0,Math.min(100,Number(volumeSlider?.value ?? 85)))/100;
-  // En iPhone SIEMPRE volumen directo, sin Web Audio
   try{audioPlayer.volume=v;}catch(e){}
   if(masterGain&&audioContext&&!IS_IOS){masterGain.gain.setTargetAtTime(v,audioContext.currentTime,.025);}
   if(volumeNumber)volumeNumber.textContent=Math.round(v*100)+"%";
 }
 function createAudioGraph(){
-  // FIX iPHONE: NO crear Web Audio en iOS, eso es lo que hace que brinque
   if(IS_IOS){ document.getElementById("eq-status-badge").textContent="MODO iPHONE · DIRECTO"; return false; }
   if(audioGraphReady) return true; if(graphFailed) return false;
   try{
@@ -428,7 +411,6 @@ function createAudioGraph(){
 function updateEQBand(i){
   const band=EQ_BANDS[i],slider=document.getElementById(band.id),display=document.getElementById(band.valueId);
   if(!slider) return; const val=Number(slider.value);
-  // En iPhone solo cambia el numerito, no toca el audio para que no brinque
   if(filters[i]&&audioContext&&!IS_IOS) filters[i].gain.setTargetAtTime(val,audioContext.currentTime,.015);
   if(display) display.textContent=(val>0?"+":"")+val+" dB";
 }
@@ -444,7 +426,6 @@ async function startStream(){
     if(!IS_IOS){
       const graphOK=createAudioGraph(); if(graphOK&&audioContext.state==="suspended") await audioContext.resume();
     } else {
-      // iPhone: quitar crossOrigin, audio directo sin filtros
       audioPlayer.removeAttribute("crossorigin");
     }
     if(!audioPlayer.src||audioPlayer.src!==STREAM_URL){audioPlayer.src=STREAM_URL;audioPlayer.load();}
@@ -531,7 +512,6 @@ function startCinemaShow(){
 cinemaEnterBtn.addEventListener("click",startCinemaShow);
 skipCinemaBtn.addEventListener("click",()=>openCurtainsAndPlay(true));
 window.addEventListener("beforeunload",()=>{clearInterval(flipTimer);clearInterval(metadataTimer);});
-// --- BOTON INSTALAR APP ---
 let deferredPrompt;
 const btnInstalar = document.getElementById('btnInstalar');
 window.addEventListener('beforeinstallprompt', (e) => {
