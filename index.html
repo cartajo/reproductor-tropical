@@ -376,7 +376,7 @@ async function updateStationInfo(){
   }
   const listeners=firstValidNumber(stats.listeners,stats.currentlisteners,stats.ulistener);
   listenerCount.textContent=listeners!==null?`${listeners} oyentes`:"En línea";
-  if(stats.bitrate) qualityStatus.textContent=`${} DIGITAL`;
+  if(stats.bitrate) qualityStatus.textContent=`${stats.bitrate} Kbps`;
 }
 
 updateStationInfo();
