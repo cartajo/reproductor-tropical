@@ -147,7 +147,7 @@ body{background:#05020d;min-height:100vh;display:flex;justify-content:center;ali
   </div>
 </div>
 
-<audio id="core-audio" preload="none" playsinline webkit-playsinline x-webkit-airplay="allow" src="https://radiostreaming.pro:8388/stream"></audio>
+<audio id="core-audio" preload="none" playsinline webkit-playsinline x-webkit-airplay="allow" src="https://radiostreaming.pro:8388/stream/;"></audio>
 
 <script>
 function updateClock(){
@@ -165,7 +165,8 @@ document.getElementById("flip-next").addEventListener("click",toggleFlip);
 
 const SONIC_HOST="radiostreaming.pro";
 const SONIC_PORT="8388";
-const STREAM_URL=`https://${SONIC_HOST}:${SONIC_PORT}/stream`;
+// ARREGLO iPHONE: el /; al final quita los metadatos ICY que trancan a Safari en <audio>
+const STREAM_URL=`https://${SONIC_HOST}:${SONIC_PORT}/stream/;`;
 const STATS_JSON_URL=`https://${SONIC_HOST}/cp/get_info.php?p=${SONIC_PORT}`;
 const ICECAST_STATUS_URL=`https://${SONIC_HOST}:${SONIC_PORT}/status-json.xsl`;
 const SHOUTCAST_STATS_URL=`https://${SONIC_HOST}:${SONIC_PORT}/stats?sid=1&json=1`;
@@ -251,7 +252,7 @@ updateStationInfo();
 let metadataTimer=setInterval(updateStationInfo,8000);
 
 let audioContext=null,sourceNode=null,filters=[],masterGain=null,audioGraphReady=false,graphFailed=false;
-let keepStreamPlaying=false,userPausedStream=false,resumeTimer=null,resumeAttempts=0;
+let keepStreamPlaying=false,userPausedStream=false;
 const EQ_BANDS=[
   {id:"eq-60",valueId:"eq-value-60",frequency:60,type:"lowshelf"},
   {id:"eq-250",valueId:"eq-value-250",frequency:250,type:"peaking"},
@@ -294,7 +295,7 @@ if(IS_IOS){const badge=document.getElementById("eq-status-badge");if(badge)badge
 
 async function startStream(){
   if(!audioPlayer.paused){keepStreamPlaying=true;userPausedStream=false;return;}
-  keepStreamPlaying=true;userPausedStream=false;resumeAttempts=0;
+  keepStreamPlaying=true;userPausedStream=false;
   statusMessage.textContent="Conectando con Tropical Flow Radio TV…"; setSignal("connecting","CONECTANDO");
   if(IS_IOS){
     try{
@@ -302,10 +303,11 @@ async function startStream(){
       audioPlayer.removeAttribute("crossOrigin");
       audioPlayer.muted=false;
       audioPlayer.volume=Number(volumeSlider?.value??85)/100;
-      if(!audioPlayer.src||!audioPlayer.src.includes(STREAM_URL)){ audioPlayer.src=STREAM_URL; audioPlayer.load(); }
+      // ARREGLO CONECTANDO: NO hacer load() 2 veces, eso es lo que lo deja en waiting
+      if(!audioPlayer.src||!audioPlayer.src.includes("8388")){
+        audioPlayer.src=STREAM_URL;
+      }
       await audioPlayer.play();
-      statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!";
-      setSignal("active","EN VIVO"); setPlayingUI(true); updateStationInfo();
       return;
     }catch(e){
       statusMessage.textContent="Pulsa ▶ otra vez, iPhone lo bloqueó.";
@@ -328,12 +330,13 @@ async function startStream(){
     }
   }
 }
-function stopStream(){userPausedStream=true;keepStreamPlaying=false;if(resumeTimer){clearTimeout(resumeTimer);resumeTimer=null;}audioPlayer.pause();setPlayingUI(false);statusMessage.textContent="Reproducción detenida. Pulsa ▶ para escuchar.";setSignal("","OFFLINE");}
+function stopStream(){userPausedStream=true;keepStreamPlaying=false;audioPlayer.pause();setPlayingUI(false);statusMessage.textContent="Reproducción detenida. Pulsa ▶ para escuchar.";setSignal("","OFFLINE");}
 masterButton.addEventListener("click",()=>audioPlayer.paused?startStream():stopStream());
-audioPlayer.addEventListener("playing",()=>{keepStreamPlaying=true;userPausedStream=false;resumeAttempts=0;setSignal("active","EN VIVO");setPlayingUI(true);statusMessage.textContent="¡Tropical Flow Radio TV está en el aire!";});
+audioPlayer.addEventListener("playing",()=>{keepStreamPlaying=true;userPausedStream=false;setSignal("active","EN VIVO");setPlayingUI(true);statusMessage.textContent="¡Tropical Flow Radio TV está en el aire!";});
 audioPlayer.addEventListener("pause",()=>{if(!audioPlayer.ended)setPlayingUI(false);});
 audioPlayer.addEventListener("ended",()=>{keepStreamPlaying=false;setPlayingUI(false);});
-audioPlayer.addEventListener("waiting",()=>{setSignal("connecting","CONECTANDO");statusMessage.textContent="Conectando con la señal…";});
+// En iPhone el evento waiting nos ponía CONECTANDO aunque ya estuviera sonando, por eso lo quitamos
+audioPlayer.addEventListener("error",()=>{ statusMessage.textContent="Error de señal. Pulsa ▶ otra vez."; setSignal("error","ERROR"); });
 audioPlayer.volume=.85; if(volumeSlider){volumeSlider.addEventListener("input",updateMasterVolume);volumeSlider.addEventListener("change",updateMasterVolume);} updateMasterVolume();
 
 const REQUEST_WHATSAPP_NUMBER="19393142657";
@@ -359,7 +362,8 @@ if(btnInstalar){
     if(deferredPrompt){ deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; btnInstalar.style.display='none'; }
   });
 }
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+// NO registramos Service Worker en iPhone, porque el SW viejo es el que te seguía mostrando el archivo viejo y te dejaba en CONECTANDO
+if('serviceWorker' in navigator && !IS_IOS){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 </script>
 </body>
 </html>
