@@ -301,6 +301,7 @@ body{background:#05020d;min-height:100vh;display:flex;justify-content:center;ali
 body.tf-player-revealed .cyber-player-container{animation:tfPlayerArrival 1.35s ease-out both}
 
 @keyframes tfPlayerArrival{0%{opacity:0;filter:brightness(2.5) blur(12px)}65%{opacity:1;filter:brightness(1.5) blur(2px)}100%{opacity:1;filter:brightness(1) blur(0)}}
+
 .tf-satellite{position:absolute;top:16%;left:10%;width:150px;text-align:center;animation:floatSat 6s ease-in-out infinite alternate}
 
 .tf-sat-label{font-size:9px;font-weight:900;color:#38bdf8;letter-spacing:1px}
@@ -308,8 +309,7 @@ body.tf-player-revealed .cyber-player-container{animation:tfPlayerArrival 1.35s 
 .tf-nasa{position:absolute;bottom:14%;right:8%;width:180px;text-align:center;animation:floatSat 7s ease-in-out infinite alternate-reverse}
 
 .tf-nasa-name{font-size:9px;font-weight:900;color:#fde047;letter-spacing:1px}
-
-@keyframes floatSat{0%{transform:translateY(-10px)}100%{transform:translateY(10px)}}
+  @keyframes floatSat{0%{transform:translateY(-10px)}100%{transform:translateY(10px)}}
 
 </style>
 
@@ -604,7 +604,8 @@ const STREAM_URL=`https://${SONIC_HOST}:${SONIC_PORT}/stream`;
 const STATS_JSON_URL=`https://${SONIC_HOST}/cp/get_info.php?p=${SONIC_PORT}`;
 
 const ICECAST_STATUS_URL=`https://${SONIC_HOST}:${SONIC_PORT}/status-json.xsl`;
-  const SHOUTCAST_STATS_URL=`https://${SONIC_HOST}:${SONIC_PORT}/stats?sid=1&json=1`;
+
+const SHOUTCAST_STATS_URL=`https://${SONIC_HOST}:${SONIC_PORT}/stats?sid=1&json=1`;
 
 
 
@@ -617,8 +618,7 @@ const icon=document.getElementById("icon-svg");
 const signalDot=document.getElementById("signal-dot");
 
 const signalText=document.getElementById("signal-text");
-
-const waveEq=document.getElementById("player-eq");
+  const waveEq=document.getElementById("player-eq");
 
 const trackName=document.getElementById("current-track-name");
 
@@ -864,6 +864,7 @@ let metadataTimer=setInterval(updateStationInfo,8000);
 let audioContext=null,sourceNode=null,filters=[],masterGain=null,audioGraphReady=false,graphFailed=false;
 
 let keepStreamPlaying=false,userPausedStream=false,resumeTimer=null,resumeAttempts=0;
+let streamAttemptId=0,playbackHasStarted=false;
 
 const EQ_BANDS=[
 
@@ -908,7 +909,8 @@ function createAudioGraph(){
     const AudioCtx=window.AudioContext||window.webkitAudioContext; if(!AudioCtx) throw new Error("No Web Audio");
 
     audioPlayer.crossOrigin="anonymous"; audioContext=new AudioCtx();
-     sourceNode=audioContext.createMediaElementSource(audioPlayer);
+
+    sourceNode=audioContext.createMediaElementSource(audioPlayer);
 
     let prev=sourceNode;
 
@@ -925,10 +927,7 @@ function createAudioGraph(){
   }catch(e){graphFailed=true;document.getElementById("eq-status-badge").textContent="MODO DIRECTO";return false;}
 
 }
-
-
-
-function updateEQBand(i){
+  function updateEQBand(i){
 
   const band=EQ_BANDS[i],slider=document.getElementById(band.id),display=document.getElementById(band.valueId);
 
@@ -954,47 +953,73 @@ async function startStream(){
 
   if(!audioPlayer.paused){keepStreamPlaying=true;userPausedStream=false;return;}
 
+  const attemptId=++streamAttemptId;
+  playbackHasStarted=false;
   keepStreamPlaying=true;userPausedStream=false;resumeAttempts=0;
-
-  statusMessage.textContent="Conectando con Tropical Flow Radio TV…"; setSignal("connecting","CONECTANDO");
+  statusMessage.textContent="Conectando con Tropical Flow Radio TV…";
+  setSignal("connecting","CONECTANDO");
 
   try{
 
     if(!IS_IOS){
-
-      const graphOK=createAudioGraph(); if(graphOK&&audioContext.state==="suspended") await audioContext.resume();
-
+      const graphOK=createAudioGraph();
+      if(graphOK&&audioContext.state==="suspended") await audioContext.resume();
     }else{
-
+      // Safari iPhone: reproducir el stream directamente, sin Web Audio ni CORS.
       audioPlayer.removeAttribute("crossorigin");
-
+      audioPlayer.setAttribute("playsinline","");
+      audioPlayer.setAttribute("webkit-playsinline","");
     }
 
-    if(!audioPlayer.src||audioPlayer.src!==STREAM_URL){audioPlayer.src=STREAM_URL;audioPlayer.load();}
+    // Cambiar src inicia la carga. Evitamos llamar load() justo antes de play()
+    // porque Safari puede cancelar o retrasar el arranque del audio.
+    if(!audioPlayer.src||audioPlayer.src!==STREAM_URL){
+      audioPlayer.src=STREAM_URL;
+    }
 
-    await audioPlayer.play(); statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!"; setSignal("active","EN VIVO"); setPlayingUI(true); updateStationInfo();
+    // play() se ejecuta directamente desde el toque del usuario en el botón.
+    const playRequest=audioPlayer.play();
+    let timeoutId;
+    const playResult=await Promise.race([
+      playRequest.then(()=>"started"),
+      new Promise(resolve=>{timeoutId=setTimeout(()=>resolve("timeout"),18000);})
+    ]);
+    clearTimeout(timeoutId);
+
+    if(attemptId!==streamAttemptId)return;
+
+    if(playResult==="timeout"&&!playbackHasStarted){
+      keepStreamPlaying=false;
+      audioPlayer.pause();
+      setPlayingUI(false);
+      statusMessage.textContent="La señal está tardando en responder. Pulsa ▶ para intentar conectar otra vez.";
+      setSignal("error","TOCA ▶ PARA REINTENTAR");
+      return;
+    }
+
+    playbackHasStarted=true;
+    statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!";
+    setSignal("active","EN VIVO");
+    setPlayingUI(true);
+    updateStationInfo();
 
   }catch(err){
 
-    if(!IS_IOS&&audioPlayer.crossOrigin){audioPlayer.removeAttribute("crossorigin");audioPlayer.src=STREAM_URL;audioPlayer.load();
-
-      try{await audioPlayer.play();document.getElementById("eq-status-badge").textContent="AUDIO DIRECTO";statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!";setSignal("active","EN VIVO");setPlayingUI(true);return;}catch(e2){}
-
-    }
-
-    keepStreamPlaying=false; statusMessage.textContent="No se pudo conectar. Verifica que la radio esté transmitiendo."; setSignal("error","DESCONECTADO"); setPlayingUI(false);
+    if(attemptId!==streamAttemptId)return;
+    keepStreamPlaying=false;
+    setPlayingUI(false);
+    statusMessage.textContent="No se pudo conectar. Pulsa ▶ para volver a intentar.";
+    setSignal("error","DESCONECTADO");
 
   }
 
 }
 
-
-
-function stopStream(){userPausedStream=true;keepStreamPlaying=false;if(resumeTimer){clearTimeout(resumeTimer);resumeTimer=null;}audioPlayer.pause();setPlayingUI(false);statusMessage.textContent="Reproducción detenida. Pulsa ▶ para escuchar.";setSignal("","OFFLINE");}
+function stopStream(){streamAttemptId++;playbackHasStarted=false;userPausedStream=true;keepStreamPlaying=false;if(resumeTimer){clearTimeout(resumeTimer);resumeTimer=null;}audioPlayer.pause();setPlayingUI(false);statusMessage.textContent="Reproducción detenida. Pulsa ▶ para escuchar.";setSignal("","OFFLINE");}
 
 masterButton.addEventListener("click",()=>audioPlayer.paused?startStream():stopStream());
 
-audioPlayer.addEventListener("playing",()=>{keepStreamPlaying=true;userPausedStream=false;resumeAttempts=0;setSignal("active","EN VIVO");setPlayingUI(true);statusMessage.textContent="¡Tropical Flow Radio TV está en el aire!";});
+audioPlayer.addEventListener("playing",()=>{playbackHasStarted=true;keepStreamPlaying=true;userPausedStream=false;resumeAttempts=0;setSignal("active","EN VIVO");setPlayingUI(true);statusMessage.textContent="¡Tropical Flow Radio TV está en el aire!";});
 
 async function tryResumeAfterInterruption(){
 
@@ -1012,7 +1037,7 @@ audioPlayer.addEventListener("pause",()=>{if(!audioPlayer.ended)setPlayingUI(fal
 
 audioPlayer.addEventListener("ended",()=>{keepStreamPlaying=false;setPlayingUI(false);});
 
-audioPlayer.addEventListener("waiting",()=>{setSignal("connecting","CONECTANDO");statusMessage.textContent="Conectando con la señal…";});
+audioPlayer.addEventListener("waiting",()=>{if(!playbackHasStarted){setSignal("connecting","CONECTANDO");statusMessage.textContent="Conectando con la señal…";}});
 
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&keepStreamPlaying&&audioPlayer.paused){if(resumeTimer)clearTimeout(resumeTimer);resumeTimer=setTimeout(tryResumeAfterInterruption,350);}});
 
