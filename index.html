@@ -252,6 +252,7 @@ body.tf-player-revealed .cyber-player-container{animation:tfPlayerArrival 1.35s 
   <div class="control-center">
     <button class="cyber-play-btn" id="master-btn" aria-label="Reproducir o Pausar"><span id="icon-svg">▶</span></button>
     <div class="status-msg" id="status-message">Pulsa ▶ para escuchar en vivo</div>
+    <button id="btn-directo" type="button" style="display:none; margin-top:10px; width:100%; padding:12px; background:#10b981; color:#fff; border:none; border-radius:12px; font-weight:900; font-size:13px; cursor:pointer;">🎧 SI NO SUENA, PULSA AQUÍ - ABRIR EN REPRODUCTOR</button>
   </div>
   <div class="volume-section">
     <span class="volume-icon">🔊</span>
@@ -278,7 +279,7 @@ body.tf-player-revealed .cyber-player-container{animation:tfPlayerArrival 1.35s 
     <button class="action-btn whatsapp" id="request-button" type="button">💬 Pedir Canción</button>
   </div>
 </div>
-<audio id="core-audio" preload="none" playsinline webkit-playsinline x-webkit-airplay="allow"></audio>
+<audio id="core-audio" preload="auto" playsinline webkit-playsinline x-webkit-airplay="allow"></audio>
 <script>
 function updateClock(){
   const now=new Date();
@@ -300,6 +301,7 @@ const ICECAST_STATUS_URL="https://"+SONIC_HOST+":"+SONIC_PORT+"/status-json.xsl"
 const SHOUTCAST_STATS_URL="https://"+SONIC_HOST+":"+SONIC_PORT+"/stats?sid=1&json=1";
 const audioPlayer=document.getElementById("core-audio");
 const masterButton=document.getElementById("master-btn");
+const btnDirecto=document.getElementById("btn-directo");
 const icon=document.getElementById("icon-svg");
 const signalDot=document.getElementById("signal-dot");
 const signalText=document.getElementById("signal-text");
@@ -416,12 +418,26 @@ EQ_BANDS.forEach(function(b,i){const s=document.getElementById(b.id);if(s){updat
 document.getElementById("eq-reset").addEventListener("click",function(){EQ_BANDS.forEach(function(b,i){const s=document.getElementById(b.id);if(s)s.value=0;updateEQBand(i);});});
 if(eqBadge) eqBadge.textContent=IS_IOS?"MODO iPHONE · DIRECTO":"MODO ANDROID · DIRECTO";
 if(IS_IOS){const volBox=document.querySelector(".volume-section");if(volBox)volBox.style.display="none";}
-// --- DESHECHIZADO: Android necesita load() explícito, si no se queda en CONECTANDO ---
+// PRUEBA DE ANDROID: si le das a ▶ y a los 4 segundos no suena, aparece el botón salvavidas
+let failTimer=null;
+function showDirectoBtn(){
+  if(btnDirecto) btnDirecto.style.display="block";
+  statusMessage.textContent="Android bloqueó el player. Pulsa el botón verde de abajo.";
+}
+if(btnDirecto) btnDirecto.addEventListener("click",function(){
+  // Esto abre el reproductor nativo de Android, ese SÍ suena siempre
+  window.location.href=STREAM_URL;
+});
 async function startStream(){
   if(!audioPlayer.paused){keepStreamPlaying=true;userPausedStream=false;return;}
   keepStreamPlaying=true;userPausedStream=false;resumeAttempts=0;
+  if(btnDirecto) btnDirecto.style.display="none";
   statusMessage.textContent="Conectando con Tropical Flow Radio TV…";
   setSignal("connecting","CONECTANDO");
+  if(failTimer) clearTimeout(failTimer);
+  failTimer=setTimeout(function(){
+    if(keepStreamPlaying&&audioPlayer.paused) showDirectoBtn();
+  },4000);
   try{
     audioPlayer.removeAttribute("crossorigin");
     audioPlayer.removeAttribute("crossOrigin");
@@ -430,6 +446,7 @@ async function startStream(){
     audioPlayer.src=STREAM_URL+"?nocache="+Date.now();
     audioPlayer.load();
     await audioPlayer.play();
+    if(failTimer) clearTimeout(failTimer);
     statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!";
     setSignal("active","EN VIVO");setPlayingUI(true);updateStationInfo();
   }catch(err){
@@ -437,24 +454,36 @@ async function startStream(){
       audioPlayer.src=STREAM_URL+"?nocache="+Date.now();
       audioPlayer.load();
       await audioPlayer.play();
+      if(failTimer) clearTimeout(failTimer);
       statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!";
       setSignal("active","EN VIVO");setPlayingUI(true);updateStationInfo();
       return;
     }catch(e2){}
+    if(failTimer) clearTimeout(failTimer);
     keepStreamPlaying=false;
-    statusMessage.textContent="Toca ▶ otra vez para conectar.";
-    setSignal("connecting","TOCA ▶");setPlayingUI(false);
+    showDirectoBtn();
+    setSignal("error","TOCA EL BOTÓN VERDE");
+    setPlayingUI(false);
   }
 }
 function stopStream(){
   userPausedStream=true;keepStreamPlaying=false;
+  if(failTimer) clearTimeout(failTimer);
   if(resumeTimer){clearTimeout(resumeTimer);resumeTimer=null;}
   audioPlayer.pause();audioPlayer.removeAttribute("src");audioPlayer.load();
   setPlayingUI(false);statusMessage.textContent="Reproducción detenida. Pulsa ▶ para escuchar.";setSignal("","OFFLINE");
+  if(btnDirecto) btnDirecto.style.display="none";
 }
 masterButton.addEventListener("click",function(){audioPlayer.paused?startStream():stopStream();});
-audioPlayer.addEventListener("playing",function(){keepStreamPlaying=true;userPausedStream=false;resumeAttempts=0;setSignal("active","EN VIVO");setPlayingUI(true);statusMessage.textContent="¡Tropical Flow Radio TV está en el aire!";});
-audioPlayer.addEventListener("error",function(){if(!keepStreamPlaying||userPausedStream)return;setSignal("error","DESCONECTADO");statusMessage.textContent="Señal interrumpida. Toca ▶ para reconectar.";setPlayingUI(false);});
+audioPlayer.addEventListener("playing",function(){if(failTimer) clearTimeout(failTimer);keepStreamPlaying=true;userPausedStream=false;resumeAttempts=0;setSignal("active","EN VIVO");setPlayingUI(true);statusMessage.textContent="¡Tropical Flow Radio TV está en el aire!";if(btnDirecto) btnDirecto.style.display="none";});
+audioPlayer.addEventListener("error",function(){
+  if(!keepStreamPlaying||userPausedStream) return;
+  const code=audioPlayer.error?audioPlayer.error.code:"?";
+  statusMessage.textContent="Error "+code+" en Android. Pulsa el botón verde.";
+  showDirectoBtn();
+  setSignal("error","ERROR "+code);
+  setPlayingUI(false);
+});
 async function tryResumeAfterInterruption(){
   if(!keepStreamPlaying||userPausedStream||!audioPlayer.paused||resumeAttempts>=2) return;
   resumeAttempts++;
