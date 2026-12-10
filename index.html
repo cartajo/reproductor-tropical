@@ -422,28 +422,10 @@ function updateMasterVolume(){
   if(volumeNumber) volumeNumber.textContent=Math.round(v*100)+"%";
 }
 function createAudioGraph(){
-  if(IS_IOS){document.getElementById("eq-status-badge").textContent="MODO iPHONE · DIRECTO";return false;}
-  if(audioGraphReady) return true;
-  if(graphFailed) return false;
-  try{
-    const AudioCtx=window.AudioContext||window.webkitAudioContext;
-    if(!AudioCtx) throw new Error("No Web Audio");
-    audioPlayer.crossOrigin="anonymous";
-    audioContext=new AudioCtx();
-    sourceNode=audioContext.createMediaElementSource(audioPlayer);
-    let prev=sourceNode;
-    filters=EQ_BANDS.map(b=>{const f=audioContext.createBiquadFilter();f.type=b.type;f.frequency.value=b.frequency;f.Q.value=1;f.gain.value=0;prev.connect(f);prev=f;return f;});
-    masterGain=audioContext.createGain();
-    masterGain.gain.value=Number(volumeSlider?.value??85)/100;
-    prev.connect(masterGain);
-    masterGain.connect(audioContext.destination);
-    audioGraphReady=true;
-    updateAllEQDisplays();
-    updateMasterVolume();
-    document.getElementById("eq-status-badge").textContent="5 BANDAS · ACTIVO";
-    return true;
-  }catch(e){graphFailed=true;document.getElementById("eq-status-badge").textContent="MODO DIRECTO";return false;}
+  document.getElementById("eq-status-badge").textContent=IS_IOS?"MODO iPHONE · DIRECTO":"AUDIO DIRECTO";
+  return false;
 }
+
 function updateEQBand(i){
   const band=EQ_BANDS[i],slider=document.getElementById(band.id),display=document.getElementById(band.valueId);
   if(!slider) return;
