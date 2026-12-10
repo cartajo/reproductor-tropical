@@ -425,33 +425,50 @@ async function startStream(){
   statusMessage.textContent="Conectando con Tropical Flow Radio TV…";
   setSignal("connecting","CONECTANDO");
   try{
-    audioPlayer.removeAttribute("crossorigin");audioPlayer.muted=false;audioPlayer.src=liveUrl(STREAM_URL);
+    audioPlayer.removeAttribute("crossorigin");
+    audioPlayer.muted=false;
+    audioPlayer.volume=IS_IOS?1:Math.max(0,Math.min(100,Number(volumeSlider?volumeSlider.value:85)))/100;
+
+    // En iPhone usa STREAM_URL directo sin ?nocache (Icecast/Shoutcast suele rechazarlo o tardar en iOS)
+    const targetUrl=IS_IOS?STREAM_URL:liveUrl(STREAM_URL);
+    if(audioPlayer.getAttribute("src")!==targetUrl){
+      audioPlayer.setAttribute("src",targetUrl);
+    }
+
     clearConnectTimer();
     connectTimer=setTimeout(function(){
       if(keepStreamPlaying&&(audioPlayer.paused||audioPlayer.readyState<2)){
         statusMessage.textContent="Probando ruta rápida…";
-        audioPlayer.src=liveUrl(STREAM_FALLBACK_URL);
+        const fb=IS_IOS?STREAM_FALLBACK_URL:liveUrl(STREAM_FALLBACK_URL);
+        audioPlayer.setAttribute("src",fb);
         audioPlayer.play().catch(function(){});
       }
-    },6500);
+    },5500);
+
     await audioPlayer.play();
     statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!";
-    setSignal("active","EN VIVO");setPlayingUI(true);updateStationInfo();
+    setSignal("active","EN VIVO");
+    setPlayingUI(true);
+    updateStationInfo();
   }catch(err){
-    clearConnectTimer();keepStreamPlaying=false;
-    statusMessage.textContent="Toca ▶ para escuchar en vivo.";
-    setSignal("connecting","TOCA ▶");setPlayingUI(false);
+    clearConnectTimer();
+    // Segundo intento inmediato con la ruta alternativa dentro del mismo flujo
+    try{
+      audioPlayer.setAttribute("src",STREAM_FALLBACK_URL);
+      await audioPlayer.play();
+      statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!";
+      setSignal("active","EN VIVO");
+      setPlayingUI(true);
+      updateStationInfo();
+      return;
+    }catch(e2){}
+    keepStreamPlaying=false;
+    statusMessage.textContent="Toca ▶ otra vez para conectar.";
+    setSignal("connecting","TOCA ▶");
+    setPlayingUI(false);
   }
 }
-function stopStream(){
-  userPausedStream=true;keepStreamPlaying=false;clearConnectTimer();
-  if(resumeTimer){clearTimeout(resumeTimer);resumeTimer=null;}
-  audioPlayer.pause();audioPlayer.removeAttribute("src");audioPlayer.load();
-  setPlayingUI(false);statusMessage.textContent="Reproducción detenida. Pulsa ▶ para escuchar.";setSignal("","OFFLINE");
-}
-masterButton.addEventListener("click",function(){audioPlayer.paused?startStream():stopStream();});
-audioPlayer.addEventListener("playing",function(){clearConnectTimer();keepStreamPlaying=true;userPausedStream=false;resumeAttempts=0;setSignal("active","EN VIVO");setPlayingUI(true);statusMessage.textContent="¡Tropical Flow Radio TV está en el aire!";});
-audioPlayer.addEventListener("error",function(){clearConnectTimer();if(!keepStreamPlaying||userPausedStream)return;setSignal("error","DESCONECTADO");statusMessage.textContent="Señal interrumpida. Toca ▶ para reconectar.";setPlayingUI(false);});
+
 async function tryResumeAfterInterruption(){
   if(!keepStreamPlaying||userPausedStream||!audioPlayer.paused||resumeAttempts>=2) return;
   resumeAttempts++;
@@ -467,9 +484,16 @@ audioPlayer.volume=.85;
 if(volumeSlider&&!IS_IOS){volumeSlider.addEventListener("input",updateMasterVolume);volumeSlider.addEventListener("change",updateMasterVolume);}
 updateMasterVolume();
 function openWhatsApp(text){
-  const base=["https:/","wa.me","19393142657"].join("/");
-  window.location.href=base+"?text="+encodeURIComponent(text);
+  const url="https://whatsapp.com"+encodeURIComponent(text);
+  const a=document.createElement("a");
+  a.href=url;
+  a.target="_blank";
+  a.rel="noopener noreferrer";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 }
+
 document.getElementById("share-button").addEventListener("click",async function(){
   const shareUrl=window.location.href,shareText="🌴🎧 Escucha Tropical Flow Radio TV — Música y señal digital desde Puerto Rico 🇵🇷";
   if(navigator.share){try{await navigator.share({title:"Tropical Flow Radio TV",text:shareText,url:shareUrl});return;}catch(e){}}
