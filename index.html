@@ -463,15 +463,22 @@ window.addEventListener("pageshow",()=>{if(keepStreamPlaying&&audioPlayer.paused
 audioPlayer.volume=.85; if(volumeSlider){volumeSlider.addEventListener("input",updateMasterVolume);volumeSlider.addEventListener("change",updateMasterVolume);} updateMasterVolume();
 
 const REQUEST_WHATSAPP_NUMBER="19393142657";
+// --- ARREGLO SOLO PEDIR CANCIÓN: faltaba el / en wa.me/ y en iPhone Safari bloquea window.open ---
+function openWhatsAppTF(text){
+  const url=`https://wa.me/${REQUEST_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+  if(IS_IOS){ window.location.href=url; return; }
+  const w=window.open(url,"_blank","noopener");
+  if(!w) window.location.href=url;
+}
 async function shareRadio(){
   const shareUrl=window.location.href; const shareText="🌴🎧 Escucha Tropical Flow Radio TV — Música y señal digital desde Puerto Rico 🇵🇷";
   if(navigator.share){try{await navigator.share({title:"Tropical Flow Radio TV",text:shareText,url:shareUrl});return;}catch(e){}}
-  const whatsappUrl=`https://wa.me{REQUEST_WHATSAPP_NUMBER}?text=${encodeURIComponent(shareText+"\n"+shareUrl)}`; window.open(whatsappUrl,"_blank");
+  openWhatsAppTF(shareText+"\n"+shareUrl);
 }
 function requestSong(){
   const shareUrl=window.location.href;
   const message="🎤 Hola Tropical Flow Radio TV 🌴📻\n\nQuiero solicitar una canción.\n\nCanción: __________________\nArtista: __________________\n\n🌴 Tropical Flow Radio TV 🇵🇷\n"+shareUrl;
-  const whatsappUrl=`https://wa.me{REQUEST_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`; window.open(whatsappUrl,"_blank");
+  openWhatsAppTF(message);
 }
 document.getElementById("share-button").addEventListener("click",shareRadio);
 document.getElementById("request-button").addEventListener("click",requestSong);
