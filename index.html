@@ -596,6 +596,19 @@ function startTFTunnelSequence(autoPlayAudio){
   tfTunnelTimers.push(setTimeout(()=>tfTunnelOverlay.classList.add("exit"),2500));
   tfTunnelTimers.push(setTimeout(finishTunnel,3350));
 }
+function primeAudioForIOS(){
+  try{
+    audioPlayer.removeAttribute("crossorigin");
+    audioPlayer.muted=true;
+    audioPlayer.src=liveUrl(STREAM_URL);
+    const p=audioPlayer.play();
+    if(p&&typeof p.then==="function"){
+      p.then(()=>{
+        if(!keepStreamPlaying){audioPlayer.pause();audioPlayer.muted=false;}
+      }).catch(()=>{audioPlayer.muted=false;});
+    }
+  }catch(e){audioPlayer.muted=false;}
+}
 function openCurtains(withTunnel){
   if(curtainsOpened) return;
   curtainsOpened=true;
@@ -603,13 +616,18 @@ function openCurtains(withTunnel){
   cinemaIntro?.classList.add("curtains-open");
   if(skipCinemaBtn) skipCinemaBtn.style.display="none";
   setTimeout(()=>{if(cinemaIntro)cinemaIntro.style.display="none";},1800);
-  if(withTunnel) startTFTunnelSequence(false);
-  else{finishTunnel();startStream();}
+  if(withTunnel){
+    startTFTunnelSequence(false);
+    startStream();
+  }else{
+    finishTunnel();
+    startStream();
+  }
 }
 cinemaEnterBtn?.addEventListener("click",()=>{
   if(sequenceStarted) return;
   sequenceStarted=true;
-  startStream();
+  primeAudioForIOS();
   if(cinemaWelcome) cinemaWelcome.style.display="none";
   cinemaIntro?.classList.add("lights-dimmed");
   showCinemaAct(act1);
@@ -620,6 +638,7 @@ cinemaEnterBtn?.addEventListener("click",()=>{
   cinemaTimers.push(setTimeout(()=>{showCinemaAct(act3);playCinemaTone("boom");},3700));
   cinemaTimers.push(setTimeout(()=>openCurtains(true),4900));
 });
+
 skipCinemaBtn?.addEventListener("click",()=>openCurtains(false));
 let deferredPrompt=null;
 const btnInstalar=document.getElementById("btnInstalar");
