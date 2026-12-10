@@ -189,7 +189,7 @@ body.tf-player-revealed .cyber-player-container{animation:tfPlayerArrival 1.35s 
       <div class="feature-banner">¡EN EL AIRE!</div>
     </div>
   </div>
-  <button type="button" class="skip-cinema-btn" id="skip-cinema-btn">SALTAR INTRO ⏭</button>
+  <button type="button" class="skip-cinema-btn" id="skip-cinema-btn" onclick="document.getElementById('cinema-intro').style.display='none';var t=document.getElementById('tf-tunnel-overlay');if(t){t.style.display='none';t.classList.remove('active');}document.body.classList.add('tf-player-revealed');return false;">SALTAR INTRO ⏭</button>
 </div>
 
 <div class="tf-tunnel-overlay" id="tf-tunnel-overlay" aria-hidden="true">
@@ -289,21 +289,18 @@ function updateClock(){
   document.getElementById("live-clock").textContent=now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
 }
 updateClock(); setInterval(updateClock,1000);
-
 const flipCard=document.getElementById("flip-card");
 let isFlipped=false;
 function toggleFlip(){isFlipped=!isFlipped;flipCard.classList.toggle("is-flipped",isFlipped);}
 let flipTimer=setInterval(toggleFlip,7000);
 document.getElementById("flip-prev").addEventListener("click",toggleFlip);
 document.getElementById("flip-next").addEventListener("click",toggleFlip);
-
 const SONIC_HOST="radiostreaming.pro";
 const SONIC_PORT="8388";
 const STREAM_URL=`https://${SONIC_HOST}:${SONIC_PORT}/stream`;
 const STATS_JSON_URL=`https://${SONIC_HOST}/cp/get_info.php?p=${SONIC_PORT}`;
 const ICECAST_STATUS_URL=`https://${SONIC_HOST}:${SONIC_PORT}/status-json.xsl`;
 const SHOUTCAST_STATS_URL=`https://${SONIC_HOST}:${SONIC_PORT}/stats?sid=1&json=1`;
-
 const audioPlayer=document.getElementById("core-audio");
 const masterButton=document.getElementById("master-btn");
 const icon=document.getElementById("icon-svg");
@@ -316,10 +313,8 @@ const qualityStatus=document.getElementById("quality-status");
 const statusMessage=document.getElementById("status-message");
 const historyList=document.getElementById("history-list");
 const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-
 let currentSongText="";
 const songHistory=[];
-
 function addToHistory(song){
   if(!song||song==="Tropical Flow Radio TV - En Vivo"||song==="Tropical Flow Radio TV") return;
   if(songHistory[0]===song) return;
@@ -327,24 +322,20 @@ function addToHistory(song){
   if(songHistory.length>5) songHistory.pop();
   if(historyList) historyList.innerHTML=songHistory.map(item=>`<li>${item}</li>`).join("");
 }
-
 function setSignal(state,label){
   signalDot.classList.remove("active","connecting","error");
   if(state) signalDot.classList.add(state);
   signalText.textContent=label;
 }
-
 function setPlayingUI(playing){
   icon.textContent=playing?"Ⅱ":"▶";
   waveEq.classList.toggle("playing",playing);
   trackName.classList.toggle("playing",playing);
 }
-
 function firstValidNumber(...v){
   for(const x of v){if(x!==undefined&&x!==null&&x!==""&&Number.isFinite(Number(x))) return Number(x);}
   return null;
 }
-
 function parseIcecastData(data){
   if(!data) return null;
   if(data.contents){
@@ -360,13 +351,8 @@ function parseIcecastData(data){
   }
   return { title: title, listeners: src.listeners, bitrate: src.bitrate, live:true };
 }
-
 async function fetchSonicStats(){
-  const icecastUrls=[
-    ICECAST_STATUS_URL,
-    "https://api.allorigins.win/raw?url="+encodeURIComponent(ICECAST_STATUS_URL),
-    "https://api.allorigins.win/get?url="+encodeURIComponent(ICECAST_STATUS_URL)
-  ];
+  const icecastUrls=[ICECAST_STATUS_URL,"https://api.allorigins.win/raw?url="+encodeURIComponent(ICECAST_STATUS_URL),"https://api.allorigins.win/get?url="+encodeURIComponent(ICECAST_STATUS_URL)];
   for(const url of icecastUrls){
     try{
       const res=await fetch(url,{cache:"no-store"});
@@ -376,11 +362,7 @@ async function fetchSonicStats(){
       if(parsed) return parsed;
     }catch(e){}
   }
-  const endpoints=[
-    STATS_JSON_URL+"&t="+Date.now(),
-    "https://api.allorigins.win/raw?url="+encodeURIComponent(STATS_JSON_URL+"&t="+Date.now()),
-    "https://api.allorigins.win/get?url="+encodeURIComponent(STATS_JSON_URL+"&t="+Date.now())
-  ];
+  const endpoints=[STATS_JSON_URL+"&t="+Date.now(),"https://api.allorigins.win/raw?url="+encodeURIComponent(STATS_JSON_URL+"&t="+Date.now()),"https://api.allorigins.win/get?url="+encodeURIComponent(STATS_JSON_URL+"&t="+Date.now())];
   for(const url of endpoints){
     try{
       const res=await fetch(url,{cache:"no-store"});
@@ -401,7 +383,6 @@ async function fetchSonicStats(){
   }catch(e){}
   return null;
 }
-
 async function updateStationInfo(){
   const stats=await fetchSonicStats();
   if(!stats){
@@ -421,7 +402,6 @@ async function updateStationInfo(){
   listenerCount.textContent=listeners!==null?`${listeners} oyente${listeners===1?"":"s"}`:"En línea";
   if(stats.bitrate) qualityStatus.textContent=`${stats.bitrate} Kbps`;
 }
-
 updateStationInfo();
 let metadataTimer=setInterval(updateStationInfo,8000);
 let audioContext=null,sourceNode=null,filters=[],masterGain=null,audioGraphReady=false,graphFailed=false;
@@ -435,14 +415,12 @@ const EQ_BANDS=[
   {id:"eq-12000",valueId:"eq-value-12000",frequency:12000,type:"highshelf"}
 ];
 const volumeSlider=document.getElementById("volume-slider"),volumeNumber=document.getElementById("volume-number");
-
 function updateMasterVolume(){
   const v=Math.max(0,Math.min(100,Number(volumeSlider?.value??85)))/100;
   try{audioPlayer.volume=v;}catch(e){}
   if(masterGain&&audioContext&&!IS_IOS) masterGain.gain.setTargetAtTime(v,audioContext.currentTime,.025);
   if(volumeNumber) volumeNumber.textContent=Math.round(v*100)+"%";
 }
-
 function createAudioGraph(){
   if(IS_IOS){document.getElementById("eq-status-badge").textContent="MODO iPHONE · DIRECTO";return false;}
   if(audioGraphReady) return true; if(graphFailed) return false;
@@ -458,7 +436,6 @@ function createAudioGraph(){
     document.getElementById("eq-status-badge").textContent="5 BANDAS · ACTIVO"; return true;
   }catch(e){graphFailed=true;document.getElementById("eq-status-badge").textContent="MODO DIRECTO";return false;}
 }
-
 function updateEQBand(i){
   const band=EQ_BANDS[i],slider=document.getElementById(band.id),display=document.getElementById(band.valueId);
   if(!slider) return; const val=Number(slider.value);
@@ -469,26 +446,21 @@ function updateAllEQDisplays(){EQ_BANDS.forEach((b,i)=>{const s=document.getElem
 function resetEQ(){EQ_BANDS.forEach((b,i)=>{const s=document.getElementById(b.id);if(s)s.value=0;updateEQBand(i);});}
 updateAllEQDisplays(); document.getElementById("eq-reset").addEventListener("click",resetEQ);
 if(IS_IOS){const badge=document.getElementById("eq-status-badge");if(badge)badge.textContent="MODO iPHONE · DIRECTO";}
-
 async function unlockiPhoneNow(){
   if(!IS_IOS) return true;
+  if(iosUnlocked) return true;
   try{
     audioPlayer.removeAttribute("crossorigin");
     audioPlayer.removeAttribute("crossOrigin");
     audioPlayer.muted=false;
     audioPlayer.volume=Number(volumeSlider?.value??85)/100;
-    if(!audioPlayer.src || !audioPlayer.src.includes(STREAM_URL)){
-      audioPlayer.src=STREAM_URL;
-      audioPlayer.load();
-    }
-    await audioPlayer.play();
-    iosUnlocked=true;
-    setSignal("active","EN VIVO"); setPlayingUI(true);
-    statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!";
+    if(!audioPlayer.src || !audioPlayer.src.includes(STREAM_URL)){ audioPlayer.src=STREAM_URL; }
+    const p=audioPlayer.play();
+    if(p){ p.then(()=>{ iosUnlocked=true; setSignal("active","EN VIVO"); setPlayingUI(true); }).catch(()=>{}); }
+    else { iosUnlocked=true; }
     return true;
   }catch(e){ return false; }
 }
-
 async function startStream(){
   if(!audioPlayer.paused){keepStreamPlaying=true;userPausedStream=false;return;}
   keepStreamPlaying=true;userPausedStream=false;resumeAttempts=0;
@@ -499,10 +471,7 @@ async function startStream(){
       audioPlayer.removeAttribute("crossOrigin");
       audioPlayer.muted=false;
       audioPlayer.volume=Number(volumeSlider?.value??85)/100;
-      if(!audioPlayer.src || !audioPlayer.src.includes(STREAM_URL)){
-        audioPlayer.src=STREAM_URL;
-        audioPlayer.load();
-      }
+      if(!audioPlayer.src || !audioPlayer.src.includes(STREAM_URL)){ audioPlayer.src=STREAM_URL; audioPlayer.load(); }
       await audioPlayer.play();
       statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!";
       setSignal("active","EN VIVO"); setPlayingUI(true); updateStationInfo();
@@ -528,7 +497,6 @@ async function startStream(){
     }
   }
 }
-
 function stopStream(){userPausedStream=true;keepStreamPlaying=false;if(resumeTimer){clearTimeout(resumeTimer);resumeTimer=null;}audioPlayer.pause();setPlayingUI(false);statusMessage.textContent="Reproducción detenida. Pulsa ▶ para escuchar.";setSignal("","OFFLINE");}
 masterButton.addEventListener("click",()=>audioPlayer.paused?startStream():stopStream());
 audioPlayer.addEventListener("playing",()=>{keepStreamPlaying=true;userPausedStream=false;resumeAttempts=0;setSignal("active","EN VIVO");setPlayingUI(true);statusMessage.textContent="¡Tropical Flow Radio TV está en el aire!";});
@@ -544,7 +512,6 @@ audioPlayer.addEventListener("waiting",()=>{setSignal("connecting","CONECTANDO")
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&keepStreamPlaying&&audioPlayer.paused){if(resumeTimer)clearTimeout(resumeTimer);resumeTimer=setTimeout(tryResumeAfterInterruption,350);}});
 window.addEventListener("pageshow",()=>{if(keepStreamPlaying&&audioPlayer.paused)setTimeout(tryResumeAfterInterruption,350);});
 audioPlayer.volume=.85; if(volumeSlider){volumeSlider.addEventListener("input",updateMasterVolume);volumeSlider.addEventListener("change",updateMasterVolume);} updateMasterVolume();
-
 const REQUEST_WHATSAPP_NUMBER="19393142657";
 async function shareRadio(){
   const shareUrl=window.location.href; const shareText="🌴🎧 Escucha Tropical Flow Radio TV — Música y señal digital desde Puerto Rico 🇵🇷";
@@ -559,7 +526,6 @@ function requestSong(){
 }
 document.getElementById("share-button").addEventListener("click",shareRadio);
 document.getElementById("request-button").addEventListener("click",requestSong);
-
 const cinemaIntro=document.getElementById("cinema-intro");
 const cinemaEnterBtn=document.getElementById("cinema-enter-btn");
 const skipCinemaBtn=document.getElementById("skip-cinema-btn");
@@ -569,7 +535,6 @@ const act2=document.getElementById("cinema-act-2");
 const act3=document.getElementById("cinema-act-3");
 const reelNumber=document.getElementById("reel-number");
 let sequenceStarted=false,curtainsOpened=false,cinemaTimers=[];
-
 function playCinemaTone(type){
   if(IS_IOS) return;
   try{
@@ -619,10 +584,45 @@ function startCinemaShow(){
   cinemaTimers.push(setTimeout(()=>{showCinemaAct(act3);playCinemaTone("boom");},5400));
   cinemaTimers.push(setTimeout(()=>{openCurtainsAndPlay(true);},6900));
 }
-cinemaEnterBtn.addEventListener("click",async ()=>{ await unlockiPhoneNow(); startCinemaShow(); });
-skipCinemaBtn.addEventListener("click",async ()=>{ await unlockiPhoneNow(); openCurtainsAndPlay(true); });
+if(IS_IOS){
+  window.addEventListener("load", ()=>{
+    setTimeout(()=>{
+      const intro=document.getElementById("cinema-intro");
+      const tunnel=document.getElementById("tf-tunnel-overlay");
+      if(intro){ intro.style.display="none"; intro.style.pointerEvents="none"; }
+      if(tunnel){ tunnel.style.display="none"; tunnel.classList.remove("active","portal-open","exit"); }
+      document.body.classList.add("tf-player-revealed");
+      cinemaTimers.forEach(t=>clearTimeout(t));
+      tfTunnelTimers.forEach(t=>clearTimeout(t));
+    },500);
+  });
+  if(cinemaEnterBtn){
+    cinemaEnterBtn.onclick=function(){
+      const intro=document.getElementById("cinema-intro");
+      if(intro) intro.style.display="none";
+      const tunnel=document.getElementById("tf-tunnel-overlay");
+      if(tunnel) tunnel.style.display="none";
+      document.body.classList.add("tf-player-revealed");
+      try{ audioPlayer.src=STREAM_URL; audioPlayer.muted=false; audioPlayer.play().catch(()=>{}); }catch(e){}
+      return false;
+    };
+  }
+  if(skipCinemaBtn){
+    skipCinemaBtn.onclick=function(){
+      const intro=document.getElementById("cinema-intro");
+      if(intro) intro.style.display="none";
+      const tunnel=document.getElementById("tf-tunnel-overlay");
+      if(tunnel) tunnel.style.display="none";
+      document.body.classList.add("tf-player-revealed");
+      try{ audioPlayer.src=STREAM_URL; audioPlayer.muted=false; audioPlayer.play().catch(()=>{}); }catch(e){}
+      return false;
+    };
+  }
+} else {
+  cinemaEnterBtn.addEventListener("click",()=>{ unlockiPhoneNow().catch(()=>{}); startCinemaShow(); });
+  skipCinemaBtn.addEventListener("click",()=>{ unlockiPhoneNow().catch(()=>{}); openCurtainsAndPlay(true); });
+}
 window.addEventListener("beforeunload",()=>{clearInterval(flipTimer);clearInterval(metadataTimer);});
-
 let deferredPrompt;
 const btnInstalar=document.getElementById('btnInstalar');
 window.addEventListener('beforeinstallprompt',(e)=>{
