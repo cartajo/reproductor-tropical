@@ -352,7 +352,7 @@ function parseIcecastData(data){
 }
 function proxyUrls(target){
   const enc=encodeURIComponent(target);
-  return [target,"https://allorigins.win"+enc,"https://allorigins.win"+enc];
+  return [target,"https://api.allorigins.win/raw?url="+enc,"https://api.allorigins.win/get?url="+enc];
 }
 async function fetchSonicStats(){
   const iceList=proxyUrls(ICECAST_STATUS_URL);
@@ -375,7 +375,7 @@ async function fetchSonicStats(){
     }catch(e){}
   }
   try{
-    const res=await fetch("https://allorigins.win"+encodeURIComponent(SHOUTCAST_STATS_URL+"&t="+Date.now()),{cache:"no-store"});
+    const res=await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(SHOUTCAST_STATS_URL+"&t="+Date.now()),{cache:"no-store"});
     if(res.ok){
       const d=await res.json();
       if(d&&(d.servertitle||d.songtitle||d.currentlisteners!==undefined)) return {title:d.songtitle||d.servertitle,listeners:d.currentlisteners,bitrate:d.bitrate};
@@ -400,17 +400,50 @@ setInterval(updateStationInfo,8000);
 </script>
 <script>
 let keepStreamPlaying=false,userPausedStream=false,resumeTimer=null,resumeAttempts=0,connectTimer=null;
-const EQ_BANDS=[{id:"eq-60",valueId:"eq-value-60"},{id:"eq-250",valueId:"eq-value-250"},{id:"eq-1000",valueId:"eq-value-1000"},{id:"eq-4000",valueId:"eq-value-4000"},{id:"eq-12000",valueId:"eq-value-12000"}];
+// --- ARREGLO EQ ANDROID: ahora sí tiene filtros de verdad ---
+const EQ_BANDS=[{id:"eq-60",valueId:"eq-value-60",frequency:60,type:"lowshelf"},{id:"eq-250",valueId:"eq-value-250",frequency:250,type:"peaking"},{id:"eq-1000",valueId:"eq-value-1000",frequency:1000,type:"peaking"},{id:"eq-4000",valueId:"eq-value-4000",frequency:4000,type:"peaking"},{id:"eq-12000",valueId:"eq-value-12000",frequency:12000,type:"highshelf"}];
+let audioCtx=null,eqFilters=[],eqMasterGain=null,eqGraphReady=false,eqGraphFailed=false;
 const eqBadge=document.getElementById("eq-status-badge"),volumeSlider=document.getElementById("volume-slider"),volumeNumber=document.getElementById("volume-number");
 function updateMasterVolume(){
   const v=Math.max(0,Math.min(100,Number(volumeSlider?volumeSlider.value:85)))/100;
   try{audioPlayer.volume=v;}catch(e){}
+  if(eqMasterGain&&audioCtx&&!IS_IOS){try{eqMasterGain.gain.setTargetAtTime(v,audioCtx.currentTime,.025);}catch(e){}}
   if(volumeNumber) volumeNumber.textContent=Math.round(v*100)+"%";
+}
+function createEQGraph(){
+  if(IS_IOS) return false;
+  if(eqGraphReady) return true;
+  if(eqGraphFailed) return false;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) throw new Error("no AudioContext");
+    audioPlayer.crossOrigin="anonymous";
+    audioCtx=new AC();
+    const srcNode=audioCtx.createMediaElementSource(audioPlayer);
+    let prev=srcNode;
+    eqFilters=EQ_BANDS.map(function(b){
+      const f=audioCtx.createBiquadFilter();
+      f.type=b.type; f.frequency.value=b.frequency; f.Q.value=1; f.gain.value=Number(document.getElementById(b.id)?document.getElementById(b.id).value:0);
+      prev.connect(f); prev=f; return f;
+    });
+    eqMasterGain=audioCtx.createGain();
+    eqMasterGain.gain.value=Math.max(0,Math.min(100,Number(volumeSlider?volumeSlider.value:85)))/100;
+    prev.connect(eqMasterGain);
+    eqMasterGain.connect(audioCtx.destination);
+    eqGraphReady=true;
+    if(eqBadge) eqBadge.textContent="5 BANDAS · ACTIVO";
+    return true;
+  }catch(e){
+    eqGraphFailed=true;
+    if(eqBadge) eqBadge.textContent="AUDIO DIRECTO";
+    return false;
+  }
 }
 function updateEQBand(i){
   const band=EQ_BANDS[i],slider=document.getElementById(band.id),display=document.getElementById(band.valueId);
   if(!slider) return;
   const val=Number(slider.value);
+  if(eqFilters[i]&&audioCtx&&!IS_IOS){try{eqFilters[i].gain.setTargetAtTime(val,audioCtx.currentTime,.015);}catch(e){}}
   if(display) display.textContent=(val>0?"+":"")+val+" dB";
 }
 EQ_BANDS.forEach(function(b,i){const s=document.getElementById(b.id);if(s){updateEQBand(i);s.addEventListener("input",function(){updateEQBand(i);});}});
@@ -424,7 +457,16 @@ async function startStream(){
   statusMessage.textContent="Conectando con Tropical Flow Radio TV…";
   setSignal("connecting","CONECTANDO");
   try{
-    audioPlayer.removeAttribute("crossorigin");
+    // En Android creamos el EQ ANTES de poner el src, si no el EQ no agarra
+    if(!IS_IOS){
+      const ok=createEQGraph();
+      if(ok&&audioCtx&&audioCtx.state==="suspended"){try{await audioCtx.resume();}catch(e){}}
+    } else {
+      audioPlayer.removeAttribute("crossorigin");
+    }
+    if(!IS_IOS) audioPlayer.removeAttribute("crossorigin");
+    // Si el EQ ya se creó, NO ponemos crossOrigin otra vez porque tumba el audio
+    if(!eqGraphReady) audioPlayer.removeAttribute("crossorigin");
     audioPlayer.muted=false;
     audioPlayer.volume=IS_IOS?1:Math.max(0,Math.min(100,Number(volumeSlider?volumeSlider.value:85)))/100;
     audioPlayer.setAttribute("src",STREAM_URL);
@@ -476,12 +518,15 @@ window.addEventListener("pageshow",function(){if(keepStreamPlaying&&audioPlayer.
 audioPlayer.volume=.85;
 if(volumeSlider&&!IS_IOS){volumeSlider.addEventListener("input",updateMasterVolume);volumeSlider.addEventListener("change",updateMasterVolume);}
 updateMasterVolume();
+// --- ARREGLO PEDIR CANCIÓN iPHONE: el link estaba con doble https ---
 function openWhatsApp(text){
-  const base=["https:/","https://whatsapp.com","send"].join("/");
-  const url=base+"?phone=19393142657&text="+encodeURIComponent(text);
-  const a=document.createElement("a");
-  a.href=url;a.target="_blank";a.rel="noopener noreferrer";
-  document.body.appendChild(a);a.click();a.remove();
+  const url="https://wa.me/19393142657?text="+encodeURIComponent(text);
+  if(IS_IOS){
+    window.location.href=url;
+    return;
+  }
+  const w=window.open(url,"_blank","noopener");
+  if(!w) window.location.href=url;
 }
 document.getElementById("share-button").addEventListener("click",async function(){
   const shareUrl=window.location.href,shareText="🌴🎧 Escucha Tropical Flow Radio TV — Música y señal digital desde Puerto Rico 🇵🇷";
