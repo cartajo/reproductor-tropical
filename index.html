@@ -409,23 +409,55 @@ setInterval(updateStationInfo,8000);
 </script>
 <script>
 let keepStreamPlaying=false,userPausedStream=false,resumeTimer=null,resumeAttempts=0,connectTimer=null;
+let audioContext=null,sourceNode=null,filters=[],masterGain=null,audioGraphReady=false,graphFailed=false;
 const EQ_BANDS=[
-  {id:"eq-60",valueId:"eq-value-60"},
-  {id:"eq-250",valueId:"eq-value-250"},
-  {id:"eq-1000",valueId:"eq-value-1000"},
-  {id:"eq-4000",valueId:"eq-value-4000"},
-  {id:"eq-12000",valueId:"eq-value-12000"}
+  {id:"eq-60",valueId:"eq-value-60",frequency:60,type:"lowshelf"},
+  {id:"eq-250",valueId:"eq-value-250",frequency:250,type:"peaking"},
+  {id:"eq-1000",valueId:"eq-value-1000",frequency:1000,type:"peaking"},
+  {id:"eq-4000",valueId:"eq-value-4000",frequency:4000,type:"peaking"},
+  {id:"eq-12000",valueId:"eq-value-12000",frequency:12000,type:"highshelf"}
 ];
 const volumeSlider=document.getElementById("volume-slider"),volumeNumber=document.getElementById("volume-number");
 function updateMasterVolume(){
   const v=Math.max(0,Math.min(100,Number(volumeSlider?volumeSlider.value:85)))/100;
   try{audioPlayer.volume=v;}catch(e){}
+  if(masterGain&&audioContext&&!IS_IOS) masterGain.gain.setTargetAtTime(v,audioContext.currentTime,.025);
   if(volumeNumber) volumeNumber.textContent=Math.round(v*100)+"%";
+}
+function ensureAndroidEQ(){
+  if(IS_IOS) return false;
+  if(audioGraphReady) return true;
+  if(graphFailed) return false;
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    if(!Ctx) throw new Error("No Web Audio");
+    audioPlayer.crossOrigin="anonymous";
+    audioContext=new Ctx();
+    sourceNode=audioContext.createMediaElementSource(audioPlayer);
+    let prev=sourceNode;
+    filters=EQ_BANDS.map(function(b){
+      const f=audioContext.createBiquadFilter();
+      f.type=b.type;f.frequency.value=b.frequency;f.Q.value=1;f.gain.value=0;
+      prev.connect(f);prev=f;return f;
+    });
+    masterGain=audioContext.createGain();
+    masterGain.gain.value=Number(volumeSlider?volumeSlider.value:85)/100;
+    prev.connect(masterGain);
+    masterGain.connect(audioContext.destination);
+    audioGraphReady=true;
+    if(eqBadge) eqBadge.textContent="5 BANDAS · ACTIVO";
+    return true;
+  }catch(e){
+    graphFailed=true;
+    if(eqBadge) eqBadge.textContent="AUDIO DIRECTO";
+    return false;
+  }
 }
 function updateEQBand(i){
   const band=EQ_BANDS[i],slider=document.getElementById(band.id),display=document.getElementById(band.valueId);
   if(!slider) return;
   const val=Number(slider.value);
+  if(filters[i]&&audioContext&&!IS_IOS) filters[i].gain.setTargetAtTime(val,audioContext.currentTime,.015);
   if(display) display.textContent=(val>0?"+":"")+val+" dB";
 }
 EQ_BANDS.forEach(function(b,i){
@@ -436,8 +468,14 @@ document.getElementById("eq-reset").addEventListener("click",function(){
   EQ_BANDS.forEach(function(b,i){const s=document.getElementById(b.id);if(s)s.value=0;updateEQBand(i);});
 });
 const eqBadge=document.getElementById("eq-status-badge");
-if(eqBadge) eqBadge.textContent=IS_IOS?"MODO iPHONE · DIRECTO":"AUDIO DIRECTO";
-if(IS_IOS){const volBox=document.querySelector(".volume-section");if(volBox)volBox.style.display="none";}
+if(IS_IOS){
+  const eqPanel=document.querySelector(".real-eq-panel");
+  if(eqPanel) eqPanel.style.display="none";
+  const volBox=document.querySelector(".volume-section");
+  if(volBox) volBox.style.display="none";
+}else if(eqBadge){
+  eqBadge.textContent="5 BANDAS";
+}
 function liveUrl(base){return base+(base.indexOf("?")>-1?"&":"?")+"nocache="+Date.now();}
 function clearConnectTimer(){if(connectTimer){clearTimeout(connectTimer);connectTimer=null;}}
 async function startStream(){
@@ -446,7 +484,11 @@ async function startStream(){
   statusMessage.textContent="Conectando con Tropical Flow Radio TV…";
   setSignal("connecting","CONECTANDO");
   try{
-    audioPlayer.removeAttribute("crossorigin");
+    if(IS_IOS){
+      audioPlayer.removeAttribute("crossorigin");
+    }else if(ensureAndroidEQ()&&audioContext.state==="suspended"){
+      await audioContext.resume();
+    }
     audioPlayer.muted=false;
     audioPlayer.src=liveUrl(STREAM_URL);
     clearConnectTimer();
@@ -464,6 +506,18 @@ async function startStream(){
     updateStationInfo();
   }catch(err){
     clearConnectTimer();
+    if(!IS_IOS&&audioPlayer.crossOrigin){
+      audioPlayer.removeAttribute("crossorigin");
+      audioPlayer.src=liveUrl(STREAM_URL);
+      try{
+        await audioPlayer.play();
+        if(eqBadge) eqBadge.textContent="AUDIO DIRECTO";
+        statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!";
+        setSignal("active","EN VIVO");
+        setPlayingUI(true);
+        return;
+      }catch(e2){}
+    }
     keepStreamPlaying=false;
     statusMessage.textContent="Toca ▶ para escuchar en vivo.";
     setSignal("connecting","TOCA ▶");
@@ -492,8 +546,14 @@ audioPlayer.addEventListener("error",function(){
 async function tryResumeAfterInterruption(){
   if(!keepStreamPlaying||userPausedStream||!audioPlayer.paused||resumeAttempts>=2) return;
   resumeAttempts++;
-  try{audioPlayer.src=liveUrl(STREAM_URL);await audioPlayer.play();}
-  catch(e){setSignal("connecting","TOCA ▶ PARA REANUDAR");statusMessage.textContent="El dispositivo interrumpió el audio. Pulsa ▶ para continuar.";}
+  try{
+    if(audioContext&&audioContext.state==="suspended"&&!IS_IOS) await audioContext.resume();
+    audioPlayer.src=liveUrl(STREAM_URL);
+    await audioPlayer.play();
+  }catch(e){
+    setSignal("connecting","TOCA ▶ PARA REANUDAR");
+    statusMessage.textContent="El dispositivo interrumpió el audio. Pulsa ▶ para continuar.";
+  }
 }
 audioPlayer.addEventListener("pause",function(){
   if(!audioPlayer.ended) setPlayingUI(false);
@@ -506,7 +566,11 @@ window.addEventListener("pageshow",function(){if(keepStreamPlaying&&audioPlayer.
 audioPlayer.volume=.85;
 if(volumeSlider&&!IS_IOS){volumeSlider.addEventListener("input",updateMasterVolume);volumeSlider.addEventListener("change",updateMasterVolume);}
 updateMasterVolume();
-function openWhatsApp(text){window.location.href="https://wa.me"+encodeURIComponent(text);}
+function openWhatsApp(text){
+  const url="https://wa.me"+encodeURIComponent(text);
+  const win=window.open(url,"_blank");
+  if(!win) window.location.href=url;
+}
 document.getElementById("share-button").addEventListener("click",async function(){
   const shareUrl=window.location.href,shareText="🌴🎧 Escucha Tropical Flow Radio TV — Música y señal digital desde Puerto Rico 🇵🇷";
   if(navigator.share){try{await navigator.share({title:"Tropical Flow Radio TV",text:shareText,url:shareUrl});return;}catch(e){}}
