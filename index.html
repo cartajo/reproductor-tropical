@@ -123,7 +123,7 @@ body{background:#05020d;min-height:100vh;display:flex;justify-content:center;ali
 .action-btn{padding:11px 10px;border-radius:14px;border:1px solid rgba(168,85,247,.45);background:rgba(168,85,247,.15);color:#e9d5ff;font-size:11px;font-weight:800;cursor:pointer}
 .action-btn.whatsapp{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.45);color:#a7f3d0}
 @media (max-width:420px){body{padding:8px}.cyber-player-container{padding:14px;border-radius:22px}.flip-screen-container{height:auto;aspect-ratio:16 / 9}.logo-caption{font-size:9px}.cyber-play-btn{width:68px;height:68px;font-size:24px}.eq-band-name{font-size:7px}.eq-slider{width:68px}.eq-slider-wrap{height:74px}}
-@media (min-width:900px){body{height:100vh;overflow:hidden;display:flex;justify-content:center;align-items:center}.cyber-player-container{transform:scale(0.84,0.63);transform-origin:center center;margin:0 auto}}
+@media (min-width:900px){body{min-height:100vh;display:flex;justify-content:center;align-items:center}.cyber-player-container{margin:16px auto}}
 .tf-tunnel-overlay{position:fixed;inset:0;z-index:9998;display:none;align-items:center;justify-content:center;overflow:hidden;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 55%,#17245c 0%,#09051f 42%,#020108 100%);perspective:1000px}
 .tf-tunnel-overlay.active{display:flex;opacity:1}
 .tf-tunnel-overlay .tf-tunnel{position:absolute;width:100vmax;height:100vmax;left:50%;top:50%;transform:translate(-50%,-50%) rotateX(12deg);transform-style:preserve-3d}
@@ -156,6 +156,129 @@ body.tf-player-revealed .cyber-player-container{animation:tfPlayerArrival 1.35s 
 @keyframes floatSat{0%{transform:translateY(-10px)}100%{transform:translateY(10px)}}
 </style>
 </head>
+<body>
+<div class="space-universe">
+  <div class="space-stars-layer"></div>
+  <div class="space-stars-big"></div>
+</div>
+<div class="cinema-intro-overlay" id="cinema-intro">
+  <div class="cinema-valance"></div>
+  <div class="curtain-panel curtain-left"></div>
+  <div class="curtain-panel curtain-right"></div>
+  <div class="projector-beam"></div>
+  <div class="cinema-stage">
+    <div class="ticket-card" id="cinema-welcome">
+      <div class="vip-badge">🎟️ SALA VIP • DOLBY DIGITAL HD</div>
+      <h1 class="cinema-main-title">TROPICAL FLOW<span>RADIO TV</span></h1>
+      <p class="cinema-sub">TRANSMISIÓN ESTELAR EN VIVO DESDE PUERTO RICO 🇵🇷</p>
+      <button type="button" class="cinema-enter-btn" id="cinema-enter-btn">🎬 ENTRAR A LA SALA</button>
+    </div>
+    <div class="cinema-act" id="cinema-act-1">
+      <div class="policy-icons">📵 🎧 🍿</div>
+      <h2 class="policy-title">SUBE EL VOLUMEN Y DISFRUTA LA FUNCIÓN</h2>
+      <p class="policy-desc">SEÑAL DIGITAL DE ALTA DEFINICIÓN • TROPICAL FLOW NETWORK</p>
+    </div>
+    <div class="cinema-act" id="cinema-act-2">
+      <div class="reel-circle"><div class="reel-sweep"></div><span class="reel-number" id="reel-number">3</span></div>
+      <div class="reel-caption">PREPARANDO PROYECTOR EN VIVO...</div>
+    </div>
+    <div class="cinema-act" id="cinema-act-3">
+      <div class="feature-kicker">🌴 PRESENTACIÓN ESTELAR 🇵🇷</div>
+      <div class="feature-banner">¡EN EL AIRE!</div>
+    </div>
+  </div>
+  <button type="button" class="skip-cinema-btn" id="skip-cinema-btn">SALTAR INTRO ⏭</button>
+</div>
+<div class="tf-tunnel-overlay" id="tf-tunnel-overlay" aria-hidden="true">
+  <div class="tf-tunnel">
+    <div class="tf-ring"></div><div class="tf-ring"></div><div class="tf-ring"></div><div class="tf-ring"></div>
+    <div class="tf-light"></div><div class="tf-light"></div><div class="tf-light"></div><div class="tf-light"></div><div class="tf-light"></div><div class="tf-light"></div>
+  </div>
+  <div class="tf-portal"></div>
+  <div class="tf-satellite">
+    <svg viewBox="0 0 220 120" xmlns="http://w3.org">
+      <rect x="5" y="45" width="55" height="30" fill="#1e3a8a" stroke="#38bdf8" stroke-width="2"/>
+      <rect x="160" y="45" width="55" height="30" fill="#1e3a8a" stroke="#38bdf8" stroke-width="2"/>
+      <rect x="70" y="30" width="80" height="60" rx="10" fill="#e2e8f0" stroke="#fff" stroke-width="2"/>
+      <rect x="80" y="38" width="60" height="30" rx="2" fill="white"/>
+      <rect x="80" y="38" width="60" height="6" fill="#ef3340"/>
+      <rect x="80" y="50" width="60" height="6" fill="#ef3340"/>
+      <rect x="80" y="62" width="60" height="6" fill="#ef3340"/>
+      <polygon points="80,38 105,53 80,68" fill="#0050a4"/>
+      <polygon points="88,53 90.5,49 94.5,49 91.5,46.5 92.5,42.5 88,45 83.5,42.5 84.5,46.5 81.5,49 85.5,49" fill="white"/>
+      <line x1="110" y1="30" x2="110" y2="12" stroke="#fff" stroke-width="2"/>
+      <circle cx="110" cy="10" r="5" fill="#f59e0b"/>
+    </svg>
+    <div class="tf-sat-label">🛰️ TROPICAL FLOW • SATELITE PR 🇵🇷</div>
+  </div>
+  <div class="tf-nasa">
+    <svg viewBox="0 0 260 110" xmlns="http://w3.org">
+      <ellipse cx="130" cy="55" rx="115" ry="18" fill="#e2e8f0" stroke="#fff" stroke-width="2"/>
+      <polygon points="20,55 45,35 45,75" fill="#ef4444"/>
+      <polygon points="240,55 215,35 215,75" fill="#1e3a8a"/>
+      <ellipse cx="130" cy="42" rx="40" ry="16" fill="#38bdf8" stroke="white" stroke-width="1.5" opacity=".9"/>
+      <rect x="95" y="62" width="70" height="12" rx="6" fill="#0f172a"/>
+      <circle cx="105" cy="68" r="3" fill="#f59e0b"/><circle cx="130" cy="68" r="3" fill="#10b981"/><circle cx="155" cy="68" r="3" fill="#ec4899"/>
+      <text x="130" y="92" text-anchor="middle" font-size="10" font-weight="900" fill="white" font-family="Arial">NASA • USA</text>
+    </svg>
+    <div class="tf-nasa-name">🚀 TROPICAL FLOW RADIO TV • NASA</div>
+  </div>
+</div>
+<div class="cyber-player-container">
+  <button id="btnInstalar" style="display:block; width:100%; padding:14px; background:#ff2d92; color:white; border:none; border-radius:12px; font-weight:bold; font-size:16px; margin-bottom:14px; cursor:pointer; position:relative; z-index:2;">📲 INSTALAR APP - TROPICAL FLOW</button>
+  <div class="top-status-bar">
+    <div><span class="clock-title">HORA LOCAL</span><span class="clock-num" id="live-clock">00:00:00</span></div>
+    <div class="badge-live"><span class="dot-signal" id="signal-dot"></span><span class="text-signal" id="signal-text">OFFLINE</span></div>
+  </div>
+  <div class="flip-screen-container">
+    <button class="nav-arrow left-arrow" id="flip-prev" aria-label="Anterior">‹</button>
+    <div class="flip-card" id="flip-card">
+      <div class="flip-face"><img src="Tropical_Flow_Radio_TV_1600x900.jpg" class="brand-logo" alt="Tropical Flow Radio TV"></div>
+      <div class="flip-face flip-back"><img src="WE_MAKE_MUSIC_PR_1600x900.jpg" class="brand-logo" alt="WE MAKE MUSIC PR"><span class="logo-caption">WE MAKE MUSIC (PR) • 787-579-7226</span></div>
+    </div>
+    <button class="nav-arrow right-arrow" id="flip-next" aria-label="Siguiente">›</button>
+  </div>
+  <div class="song-metadata-box">
+    <div class="song-title-label">🎵 SONANDO AHORA</div>
+    <div class="song-now-playing" id="current-track-name">Cargando información de la emisora...</div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box"><span class="stat-label">👥 AUDIENCIA EN VIVO</span><span class="stat-value" id="listener-count">Conectando...</span></div>
+    <div class="stat-box"><span class="stat-label">📡 CALIDAD DE SEÑAL</span><span class="stat-value" id="quality-status">HD SIGNAL</span></div>
+  </div>
+  <div class="wave-equalizer" id="player-eq">
+    <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+  </div>
+  <div class="control-center">
+    <button class="cyber-play-btn" id="master-btn" aria-label="Reproducir o Pausar"><span id="icon-svg">▶</span></button>
+    <div class="status-msg" id="status-message">Pulsa ▶ para escuchar en vivo</div>
+  </div>
+  <div class="volume-section">
+    <span class="volume-icon">🔊</span>
+    <input type="range" class="volume-slider" id="volume-slider" min="0" max="100" value="85">
+    <span class="volume-number" id="volume-number">85%</span>
+  </div>
+  <div class="real-eq-panel">
+    <div class="real-eq-heading"><span class="real-eq-title">🎛️ ECUALIZADOR PRO</span><span class="real-eq-badge" id="eq-status-badge">5 BANDAS</span></div>
+    <div class="eq-bands">
+      <div class="eq-band"><span class="eq-band-name">BASS</span><span class="eq-band-frequency">60Hz</span><div class="eq-slider-wrap"><input type="range" class="eq-slider" id="eq-60" min="-12" max="12" value="0"></div><span class="eq-band-value" id="eq-value-60">0 dB</span></div>
+      <div class="eq-band"><span class="eq-band-name">LOW</span><span class="eq-band-frequency">250Hz</span><div class="eq-slider-wrap"><input type="range" class="eq-slider" id="eq-250" min="-12" max="12" value="0"></div><span class="eq-band-value" id="eq-value-250">0 dB</span></div>
+      <div class="eq-band"><span class="eq-band-name">MID</span><span class="eq-band-frequency">1kHz</span><div class="eq-slider-wrap"><input type="range" class="eq-slider" id="eq-1000" min="-12" max="12" value="0"></div><span class="eq-band-value" id="eq-value-1000">0 dB</span></div>
+      <div class="eq-band"><span class="eq-band-name">HIGH</span><span class="eq-band-frequency">4kHz</span><div class="eq-slider-wrap"><input type="range" class="eq-slider" id="eq-4000" min="-12" max="12" value="0"></div><span class="eq-band-value" id="eq-value-4000">0 dB</span></div>
+      <div class="eq-band"><span class="eq-band-name">AIR</span><span class="eq-band-frequency">12kHz</span><div class="eq-slider-wrap"><input type="range" class="eq-slider" id="eq-12000" min="-12" max="12" value="0"></div><span class="eq-band-value" id="eq-value-12000">0 dB</span></div>
+    </div>
+    <div class="eq-reset-row"><span class="eq-description">Ajuste de frecuencias en tiempo real</span><button class="eq-reset-btn" id="eq-reset" type="button">Resetear</button></div>
+  </div>
+  <div class="history-box">
+    <span class="history-title">🕒 ÚLTIMAS CANCIONES QUE SONARON</span>
+    <ul class="history-list" id="history-list"><li>Esperando cambio de canción...</li></ul>
+  </div>
+  <div class="action-buttons">
+    <button class="action-btn" id="share-button" type="button">📲 Compartir</button>
+    <button class="action-btn whatsapp" id="request-button" type="button">💬 Pedir Canción</button>
+  </div>
+</div>
+<audio id="core-audio" preload="none" playsinline webkit-playsinline x-webkit-airplay="allow"></audio>
 <script>
 function updateClock(){
   const now=new Date();
@@ -166,7 +289,7 @@ setInterval(updateClock,1000);
 const flipCard=document.getElementById("flip-card");
 let isFlipped=false;
 function toggleFlip(){isFlipped=!isFlipped;flipCard.classList.toggle("is-flipped",isFlipped);}
-let flipTimer=setInterval(toggleFlip,7000);
+setInterval(toggleFlip,7000);
 document.getElementById("flip-prev").addEventListener("click",toggleFlip);
 document.getElementById("flip-next").addEventListener("click",toggleFlip);
 const SONIC_HOST="radiostreaming.pro";
@@ -224,27 +347,24 @@ function parseIcecastData(data){
   }
   return {title:title,listeners:src.listeners,bitrate:src.bitrate,live:true};
 }
-async function fetchSonicStats(){
-  const icecastUrls=[
-    ICECAST_STATUS_URL,
-    "https://allorigins.win"+encodeURIComponent(ICECAST_STATUS_URL),
-    "https://allorigins.win"+encodeURIComponent(ICECAST_STATUS_URL)
+function proxyUrls(target){
+  const enc=encodeURIComponent(target);
+  return [
+    target,
+    "https://allorigins.win"+enc,
+    "https://allorigins.win"+enc
   ];
-  for(const url of icecastUrls){
+}
+async function fetchSonicStats(){
+  for(const url of proxyUrls(ICECAST_STATUS_URL)){
     try{
       const res=await fetch(url,{cache:"no-store"});
       if(!res.ok) continue;
-      const data=await res.json();
-      const parsed=parseIcecastData(data);
+      const parsed=parseIcecastData(await res.json());
       if(parsed) return parsed;
     }catch(e){}
   }
-  const endpoints=[
-    STATS_JSON_URL+"&t="+Date.now(),
-    "https://allorigins.win"+encodeURIComponent(STATS_JSON_URL+"&t="+Date.now()),
-    "https://allorigins.win"+encodeURIComponent(STATS_JSON_URL+"&t="+Date.now())
-  ];
-  for(const url of endpoints){
+  for(const url of proxyUrls(STATS_JSON_URL+"&t="+Date.now())){
     try{
       const res=await fetch(url,{cache:"no-store"});
       if(!res.ok) continue;
@@ -284,7 +404,7 @@ async function updateStationInfo(){
   qualityStatus.textContent="HD SIGNAL";
 }
 updateStationInfo();
-let metadataTimer=setInterval(updateStationInfo,8000);
+setInterval(updateStationInfo,8000);
 let audioContext=null,sourceNode=null,filters=[],masterGain=null,audioGraphReady=false,graphFailed=false;
 let keepStreamPlaying=false,userPausedStream=false,resumeTimer=null,resumeAttempts=0,connectTimer=null;
 const EQ_BANDS=[
