@@ -282,7 +282,7 @@ body.tf-player-revealed .cyber-player-container{animation:tfPlayerArrival 1.35s 
     <button class="action-btn whatsapp" id="request-button" type="button">💬 Pedir Canción</button>
   </div>
 </div>
-<audio id="core-audio" preload="auto" playsinline webkit-playsinline x-webkit-airplay="allow"></audio>
+<audio id="core-audio" preload="none" playsinline webkit-playsinline x-webkit-airplay="allow" src="https://radiostreaming.pro:8388/stream"></audio>
 <script>
 function updateClock(){
   const now=new Date();
@@ -354,9 +354,7 @@ function parseIcecastData(data){
   if(Array.isArray(src)) src = src.find(s=>s && (s.title || s.listeners!==undefined)) || src[0];
   if(!src) return null;
   const title = (src.title || src.server_name || "").trim();
-  // Si Icecast no tiene titulo real, no lo tomamos como valido para no pisar AutoDJ
   if(!title || title==="Tropical Flow Radio TV" || title==="Tropical Flow Radio TV - En Vivo" || title.toLowerCase()==="unknown") {
-    // Aun asi devolvemos listeners si existen
     if(src.listeners!==undefined) return { title:"", listeners: src.listeners, bitrate: src.bitrate, live:true, onlyListeners:true };
     return null;
   }
@@ -364,7 +362,6 @@ function parseIcecastData(data){
 }
 
 async function fetchSonicStats(){
-  // 1) ICECAST PRIMERO - es el que manda cuando estas EN VIVO con Mixxx
   const icecastUrls=[
     ICECAST_STATUS_URL,
     "https://api.allorigins.win/raw?url="+encodeURIComponent(ICECAST_STATUS_URL),
@@ -379,7 +376,6 @@ async function fetchSonicStats(){
       if(parsed) return parsed;
     }catch(e){}
   }
-  // 2) SONICPANEL / AUTODJ - cuando NO estas en vivo
   const endpoints=[
     STATS_JSON_URL+"&t="+Date.now(),
     "https://api.allorigins.win/raw?url="+encodeURIComponent(STATS_JSON_URL+"&t="+Date.now()),
@@ -394,7 +390,6 @@ async function fetchSonicStats(){
       if(data&&(data.title!==undefined||data.songtitle!==undefined||data.listeners!==undefined||data.currentlisteners!==undefined)) return data;
     }catch(e){}
   }
-  // 3) SHOUTCAST stats fallback
   try{
     const res=await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(SHOUTCAST_STATS_URL+"&t="+Date.now()),{cache:"no-store"});
     if(res.ok){
@@ -414,7 +409,6 @@ async function updateStationInfo(){
     listenerCount.textContent="En línea";
     return;
   }
-  // Si Icecast solo trajo listeners (titulo vacio), no pisamos el titulo actual
   const newTitle=(stats.title||stats.songtitle||stats.servertitle||"").trim();
   if(newTitle && newTitle!=="Tropical Flow Radio TV" && newTitle!=="Tropical Flow Radio TV - En Vivo"){
     if(currentSongText && currentSongText!==newTitle) addToHistory(currentSongText);
@@ -432,6 +426,7 @@ updateStationInfo();
 let metadataTimer=setInterval(updateStationInfo,8000);
 let audioContext=null,sourceNode=null,filters=[],masterGain=null,audioGraphReady=false,graphFailed=false;
 let keepStreamPlaying=false,userPausedStream=false,resumeTimer=null,resumeAttempts=0;
+let iosUnlocked=false;
 const EQ_BANDS=[
   {id:"eq-60",valueId:"eq-value-60",frequency:60,type:"lowshelf"},
   {id:"eq-250",valueId:"eq-value-250",frequency:250,type:"peaking"},
@@ -475,23 +470,62 @@ function resetEQ(){EQ_BANDS.forEach((b,i)=>{const s=document.getElementById(b.id
 updateAllEQDisplays(); document.getElementById("eq-reset").addEventListener("click",resetEQ);
 if(IS_IOS){const badge=document.getElementById("eq-status-badge");if(badge)badge.textContent="MODO iPHONE · DIRECTO";}
 
+async function unlockiPhoneNow(){
+  if(!IS_IOS) return true;
+  try{
+    audioPlayer.removeAttribute("crossorigin");
+    audioPlayer.removeAttribute("crossOrigin");
+    audioPlayer.muted=false;
+    audioPlayer.volume=Number(volumeSlider?.value??85)/100;
+    if(!audioPlayer.src || !audioPlayer.src.includes(STREAM_URL)){
+      audioPlayer.src=STREAM_URL;
+      audioPlayer.load();
+    }
+    await audioPlayer.play();
+    iosUnlocked=true;
+    setSignal("active","EN VIVO"); setPlayingUI(true);
+    statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!";
+    return true;
+  }catch(e){ return false; }
+}
+
 async function startStream(){
   if(!audioPlayer.paused){keepStreamPlaying=true;userPausedStream=false;return;}
   keepStreamPlaying=true;userPausedStream=false;resumeAttempts=0;
   statusMessage.textContent="Conectando con Tropical Flow Radio TV…"; setSignal("connecting","CONECTANDO");
-  try{
-    if(!IS_IOS){
-      const graphOK=createAudioGraph(); if(graphOK&&audioContext.state==="suspended") await audioContext.resume();
-    }else{
+  if(IS_IOS){
+    try{
       audioPlayer.removeAttribute("crossorigin");
+      audioPlayer.removeAttribute("crossOrigin");
+      audioPlayer.muted=false;
+      audioPlayer.volume=Number(volumeSlider?.value??85)/100;
+      if(!audioPlayer.src || !audioPlayer.src.includes(STREAM_URL)){
+        audioPlayer.src=STREAM_URL;
+        audioPlayer.load();
+      }
+      await audioPlayer.play();
+      statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!";
+      setSignal("active","EN VIVO"); setPlayingUI(true); updateStationInfo();
+      return;
+    }catch(e){
+      statusMessage.textContent="Pulsa ▶ otra vez, iPhone lo bloqueó.";
+      setSignal("error","TOCA ▶"); setPlayingUI(false);
+      keepStreamPlaying=false;
+      return;
     }
+  }
+  try{
+    const graphOK=createAudioGraph(); if(graphOK&&audioContext.state==="suspended") await audioContext.resume();
     if(!audioPlayer.src||audioPlayer.src!==STREAM_URL){audioPlayer.src=STREAM_URL;audioPlayer.load();}
     await audioPlayer.play(); statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!"; setSignal("active","EN VIVO"); setPlayingUI(true); updateStationInfo();
   }catch(err){
-    if(!IS_IOS&&audioPlayer.crossOrigin){audioPlayer.removeAttribute("crossorigin");audioPlayer.src=STREAM_URL;audioPlayer.load();
-      try{await audioPlayer.play();document.getElementById("eq-status-badge").textContent="AUDIO DIRECTO";statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!";setSignal("active","EN VIVO");setPlayingUI(true);return;}catch(e2){}
+    try{
+      audioPlayer.removeAttribute("crossorigin");
+      audioPlayer.src=STREAM_URL; audioPlayer.load();
+      await audioPlayer.play(); document.getElementById("eq-status-badge").textContent="AUDIO DIRECTO"; statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!"; setSignal("active","EN VIVO"); setPlayingUI(true);
+    }catch(e2){
+      keepStreamPlaying=false; statusMessage.textContent="No se pudo conectar. Verifica que la radio esté transmitiendo."; setSignal("error","DESCONECTADO"); setPlayingUI(false);
     }
-    keepStreamPlaying=false; statusMessage.textContent="No se pudo conectar. Verifica que la radio esté transmitiendo."; setSignal("error","DESCONECTADO"); setPlayingUI(false);
   }
 }
 
@@ -537,6 +571,7 @@ const reelNumber=document.getElementById("reel-number");
 let sequenceStarted=false,curtainsOpened=false,cinemaTimers=[];
 
 function playCinemaTone(type){
+  if(IS_IOS) return;
   try{
     const Ctx=window.AudioContext||window.webkitAudioContext; if(!Ctx) return;
     const ctx=new Ctx(),osc=ctx.createOscillator(),gain=ctx.createGain();
@@ -554,7 +589,20 @@ function startTFTunnelSequence(autoPlayAudio){
   tfTunnelOverlay.style.display=""; tfTunnelOverlay.classList.add("active");
   tfTunnelTimers.push(setTimeout(()=>{tfTunnelOverlay.classList.add("portal-open");},3200));
   tfTunnelTimers.push(setTimeout(()=>{tfTunnelOverlay.classList.add("exit");},5100));
-  tfTunnelTimers.push(setTimeout(()=>{tfTunnelOverlay.classList.remove("active","portal-open","exit");tfTunnelOverlay.style.display="none";document.body.classList.add("tf-player-revealed");if(autoPlayAudio)startStream();},6100));
+  tfTunnelTimers.push(setTimeout(()=>{
+    tfTunnelOverlay.classList.remove("active","portal-open","exit");
+    tfTunnelOverlay.style.display="none";
+    document.body.classList.add("tf-player-revealed");
+    if(autoPlayAudio){
+      if(IS_IOS && iosUnlocked){
+        if(audioPlayer.paused) audioPlayer.play().catch(()=>{});
+        setSignal("active","EN VIVO"); setPlayingUI(true);
+        statusMessage.textContent="¡Estás escuchando Tropical Flow Radio TV!";
+      } else {
+        startStream();
+      }
+    }
+  },6100));
 }
 function openCurtainsAndPlay(autoPlayAudio){
   if(curtainsOpened) return; curtainsOpened=true; cinemaTimers.forEach(t=>clearTimeout(t));
@@ -571,8 +619,8 @@ function startCinemaShow(){
   cinemaTimers.push(setTimeout(()=>{showCinemaAct(act3);playCinemaTone("boom");},5400));
   cinemaTimers.push(setTimeout(()=>{openCurtainsAndPlay(true);},6900));
 }
-cinemaEnterBtn.addEventListener("click",startCinemaShow);
-skipCinemaBtn.addEventListener("click",()=>openCurtainsAndPlay(true));
+cinemaEnterBtn.addEventListener("click",async ()=>{ await unlockiPhoneNow(); startCinemaShow(); });
+skipCinemaBtn.addEventListener("click",async ()=>{ await unlockiPhoneNow(); openCurtainsAndPlay(true); });
 window.addEventListener("beforeunload",()=>{clearInterval(flipTimer);clearInterval(metadataTimer);});
 
 let deferredPrompt;
