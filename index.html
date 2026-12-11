@@ -523,14 +523,18 @@
     if(volumeSlider){volumeSlider.addEventListener("input",updateMasterVolume);volumeSlider.addEventListener("change",updateMasterVolume);}
     updateMasterVolume();
 
-    const REQUEST_WHATSAPP_NUMBER="19393142657";
+        const REQUEST_WHATSAPP_NUMBER="19393142657";
     function openWhatsAppTF(text){
-      const waHost=["https://","https://whatsapp.com","/send?phone="].join("");
-      const url=waHost + REQUEST_WHATSAPP_NUMBER + "&text=" + encodeURIComponent(text);
-      if(IS_IOS){ window.location.href=url; return; }
-      const w=window.open(url,"_blank","noopener");
-      if(!w) window.location.href=url;
+      const slash = String.fromCharCode(47);
+      const url = "https:" + slash + slash + "wa.me" + slash + REQUEST_WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
+      if(IS_IOS){
+        window.location.href = url;
+        return;
+      }
+      const w = window.open(url, "_blank", "noopener");
+      if(!w) window.location.href = url;
     }
+
 
     async function shareRadio(){
       const shareUrl=window.location.href;
