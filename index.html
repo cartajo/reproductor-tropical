@@ -443,7 +443,7 @@
     updateAllEQDisplays();
     document.getElementById("eq-reset").addEventListener("click",resetEQ);
     if(IS_IOS){const badge=document.getElementById("eq-status-badge");if(badge)badge.textContent="MODO iPHONE · DIRECTO";}
-    async function tryConnectUrls(useCors){
+       async function tryConnectUrls(useCors){
       for(const url of STREAM_URLS){
         try{
           if(useCors && !IS_IOS){
@@ -522,10 +522,10 @@
     if(volumeSlider){volumeSlider.addEventListener("input",updateMasterVolume);volumeSlider.addEventListener("change",updateMasterVolume);}
     updateMasterVolume();
 
-       const REQUEST_WHATSAPP_NUMBER="19393142657";
+    const REQUEST_WHATSAPP_NUMBER="19393142657";
     // --- ARREGLO SOLO PEDIR CANCIÓN: faltaba el / en wa.me/ y en iPhone Safari bloquea window.open ---
     function openWhatsAppTF(text){
-      const url=`https://wa.me{REQUEST_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+      const url="https://wa.me" + REQUEST_WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
       if(IS_IOS){
         window.location.href=url;
         return;
